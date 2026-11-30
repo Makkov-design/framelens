@@ -88,3 +88,33 @@ build.
   name: yt-dlp keeps dots in a site-chosen format id, so `.includes(".temp.")` let a manifest switch the size watch off.
 - A size cap measures what is on disk: an archive's own size fields can lie (`unzip -Zt` reads them), so measure the
   extracted files before copying them anywhere that matters.
+- A tool that writes a file other tools add to (`motion-spec.json`) merges into it, never rebuilds it from empty
+  fields: `style` kept the tracks but threw away the beats and the audio block, and `compare` runs `style`. A test
+  runs the tools as a chain (`style` → `audio` → `style` → `compare`) and compares the spec before and after
+  (`test/regressions-2-3-measurement.test.ts`); a new tool that adds to the spec gets a line in `keepAdded`.
+  What is kept must still be true of the new pass: a value derived from data the pass replaced (the share of cuts
+  on a beat, after the cuts changed) is dropped with its label, not carried over. The chain test runs a second pass
+  over another range for this.
+- A read of a workspace file, a long `await`, then a write of the same file is a race between two calls: two `track`
+  calls took the same id. Such a section goes through `Engine.serial(ws, …)` and reads the file again inside it. Code
+  with no `await` between the read and the write (`audio`, `style`) needs nothing. Test it with `Promise.all`.
+- Workspace JSON is written with `Workspace.writeJson` only (beside the file, then moved into place), and
+  `readJson` treats a cut-short file as missing.
+- Third-party text drawn by ffmpeg is passed as text: `expansion=none` on drawtext, and a test whose label has `%`
+  and `\`. A caption is not a filter expression.
+- A limit is applied to the value in use, not only to the default: the 180 s and 10 minute caps held only when `end`
+  was omitted. Test a cap with the argument given and over the limit.
+- A parser of third-party files counts the work it does, not only its depth and its output: nested precomps multiply
+  text states and shape items, and a limit on layers or moves does not bound them. Each loop over file data has a
+  counter with a named maximum and stops there with a note; test with a small file that multiplies.
+- Advice in an error message or a tool description is a claim like any other: check it against the code and run it
+  once. The Figma "no token" route named a tool whose output Frame Lens never read.
+- Every line under `### Fixed` in the CHANGELOG has a test that fails without the fix: before asking for the audit,
+  go down the list, name the test for each line, and run each new test once against the base source (check out the
+  base `src`, run the file, restore). In this batch a cancelled download had no test until the audit asked, and a
+  test written for the Figma move limit passed on the old code too: that change was not a fix, and moved to
+  `### Changed`.
+- Tests with known answers come from outside the code's own assumptions too: every bug in this batch passed the
+  existing suite and the benchmark, and was found by clips made independently (a cubic ease-out, clicks every half
+  second, two moves in two shots) run through the tools as a chain. A curve fit is tested on samples as the tracker
+  really returns them (pixel stairs), not only on ideal ones (`test/track/slow-tail.test.ts`).

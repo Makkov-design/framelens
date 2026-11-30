@@ -1,5 +1,48 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `exact` (Figma): comparing layers stops at the move limit instead of going through the rest with nothing left to
+  add. The limit and its note are as before.
+
+### Fixed
+
+- `style` no longer throws away what was added to `motion-spec.json` after the first pass. A second `style`, and
+  `compare` (which runs one on the reference), kept the tracks but started the beat anchors, the audio block (tempo,
+  hits, cuts on the beat), the typography and the systems empty again: after `style` → `audio` → `compare` the
+  reference had no beats left, and an export after that had no beat markers.
+- `track`: a slow ease-out is no longer stretched. A 30-frame cubic ease-out drawn in pixel stairs (4:2:0 video puts
+  an overlay on even pixels) was read as 36.7 frames with a control point at y = 1.2 and the grade `exact`. A control
+  point outside 0–1 is now kept only for a move whose samples leave the range between its resting values (an
+  overshoot, or a step back before the start).
+- Two `track` calls at once on one source both took the id `t1`, and the second write dropped the first track. Calls
+  that add a track to a workspace now run one after another, and the spec is read again before it is written.
+- Workspace JSON files are written beside the file and moved into place, so another call never reads a half-written
+  one; a result file that was cut short counts as missing and is measured again, instead of failing every later call
+  on that workspace.
+- `frames`: words under a frame that contain a percent sign or a backslash ("50% off") made ffmpeg's drawtext fail,
+  and no sheet was written. The label text is now drawn as text.
+- `audio`: one onset for one hit. Two flux peaks of the same attack gave two onsets a couple of milliseconds apart
+  (22 onsets for 11 clicks), which doubled the hits in the spec.
+- `compare`: the side-by-side sheet shows the same moment on both sides. The render was asked for the reference
+  frame's time rounded to a millisecond, which lies just after that frame, so it showed the next frame.
+- `style` and `audio`: the 180 s and 10 minute limits hold when `end` is given too (they applied only without it, so
+  `audio` with `end: 7200` read the whole range into memory). The result says which part was analyzed.
+- `exact` (Lottie): text states and shape items have limits of their own. Nested precomps multiply them: a 0.5 MB file
+  kept the server busy for 16 s and ended in "Invalid string length". Shape types and Figma easing names that match
+  an Object method (`constructor`, `toString`) are ignored instead of being looked up.
+- `exact` (Figma): a spring's mass, stiffness and damping must be numbers (the mass above zero) before they are
+  written into the curve text.
+- `exact`: the token help and the tool description no longer say that the Figma MCP tool `get_motion_context` is a way
+  to read a prototype without a token: it returns keyframe animations, not prototype transitions, and Frame Lens never
+  read its output. Without a token, `figma_json` takes a saved response of Figma's REST API.
+- `exact`: a `.json` that is not JSON, and a `figma_json` that is not JSON, are explained in words instead of the
+  parser's message; a cancelled call stops its link download instead of finishing it and writing the file.
+- Gemini tools: a video Gemini may not open (removed, private, never existed) is no longer reported as "Gemini
+  rejected the API key". Google answers 403 "The caller does not have permission" for it with a working key.
+
 ## 2.3.0 — 2026-11-26
 
 Frame Lens now reads names from the screen where automatic captions misspell them: `plan` for `listen` and `learn`

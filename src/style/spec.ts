@@ -314,6 +314,29 @@ export function buildSpec(input: {
   };
 }
 
+/**
+ * Carries over, into a spec that `style` has just built, what was added to the earlier one by other tools and by the
+ * agent: the beat anchors and the audio block (`audio`), the typography and the systems. A new style pass measures
+ * none of these, so starting them empty again threw the earlier results away.
+ */
+export function keepAdded(spec: MotionSpec, earlier: MotionSpec): void {
+  const list = <T>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
+  if (list(earlier.anchors?.beats).length) spec.anchors.beats = earlier.anchors.beats;
+  if (earlier.audio && typeof earlier.audio === "object" && !Array.isArray(earlier.audio)) {
+    spec.audio = { ...spec.audio, ...earlier.audio };
+    // The share of cuts on a beat was derived from the earlier cuts. A pass over another range, or one that finds
+    // other cuts, does not make it true of the new ones: it goes, with its label, until `audio` runs again.
+    const times = (cuts: { t: number }[] | undefined) => list(cuts).map((c) => c.t).join(",");
+    if (times(earlier.anchors?.cuts) !== times(spec.anchors.cuts)) {
+      const { cut_on_beat_ratio: _ratio, evidence, ...kept } = spec.audio;
+      const { cut_on_beat_ratio: _label, ...labels } = evidence ?? {};
+      spec.audio = { ...kept, ...(Object.keys(labels).length > 0 && { evidence: labels }) };
+    }
+  }
+  if (list(earlier.typography).length) spec.typography = earlier.typography;
+  if (list(earlier.systems).length) spec.systems = earlier.systems;
+}
+
 const MEASURED_START = "<!-- framelens:measured:start -->";
 const MEASURED_END = "<!-- framelens:measured:end -->";
 

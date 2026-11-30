@@ -320,6 +320,18 @@ export class GeminiAnalyzer implements VideoAnalyzer {
       return new AnalyzerError("unknown", withDetail("Gemini request failed."));
     }
 
+    // Google answers 403 "The caller does not have permission" for a video it may not open (removed, private, never
+    // existed) with a key that works. A key problem names the key, the project or the API in its message.
+    if (status === 403 && /caller does not have permission/i.test(raw) && !/api[ _]?key|project|service|referr?er|blocked|disabled|enable/i.test(raw)) {
+      return new AnalyzerError(
+        "video_unavailable",
+        withDetail(
+          "Gemini could not open this video: it does not exist, was removed or is private. Check the link. " +
+            "If every video fails this way, check that GEMINI_API_KEY may use the Gemini API.",
+        ),
+        status,
+      );
+    }
     if (status === 401 || status === 403 || (status === 400 && /api[ _]?key/i.test(raw))) {
       return new AnalyzerError(
         "auth",

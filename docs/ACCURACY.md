@@ -195,9 +195,9 @@ finds the square on its own (`element: auto`) and fits its x curve. 54 clips.
 
 | Condition | Model chosen right | Shape error, mean / max | Bezier control points, mean / max error | Duration error, mean / max (frames) | Start error, mean / max (frames) | Spring stiffness / damping, mean error |
 |---|---|---|---|---|---|---|
-| clean | 18 of 18 | 0.0 % / 0.1 % | 0.005 / 0.018 | 0.09 / 0.39 | 0.01 / 0.06 | 0.0 % / 0.0 % |
+| clean | 18 of 18 | 0.0 % / 0.1 % | 0.005 / 0.018 | 0.08 / 0.39 | 0.01 / 0.06 | 0.0 % / 0.0 % |
 | noise σ=4 | 18 of 18 | 0.0 % / 0.0 % | 0.008 / 0.021 | 0.13 / 0.41 | 0.02 / 0.19 | 0.0 % / 0.0 % |
-| busy background + noise σ=3 | 18 of 18 | 0.1 % / 0.4 % | 0.014 / 0.036 | 0.11 / 0.46 | 0.02 / 0.10 | 0.1 % / 0.2 % |
+| busy background + noise σ=3 | 18 of 18 | 0.1 % / 0.4 % | 0.014 / 0.036 | 0.12 / 0.46 | 0.02 / 0.10 | 0.1 % / 0.2 % |
 
 The shape error is the largest gap between the fitted and the true motion over time, as a share of the travel: it
 covers shape and timing together, and it is the number that matters, since different control points can draw nearly
@@ -222,9 +222,9 @@ which ends invisible (a box is given). 16 clips.
 | clean | fade in, ease-in-out | opacity | bezier | exact | 0.1 % | 0.13 | -0.07 | — |
 | clean | fade out (box given), ease | opacity | bezier | exact | 0.4 % | -0.83 | 0.15 | — |
 | clean | right, then 1.5 s of rest | x | bezier | exact | 0.0 % | -0.09 | 0.00 | — |
-| clean | right, identical twin 110 px above the start | x | bezier | exact | 0.0 % | 0.02 | 0.00 | — |
+| clean | right, identical twin 110 px above the start | x | bezier | exact | 0.0 % | -0.02 | 0.00 | — |
 | busy background + noise σ=3 | left, custom bezier | x | bezier | exact | 0.0 % | 0.05 | -0.02 | — |
-| busy background + noise σ=3 | up, ease-in-out | y | bezier | exact | 0.0 % | 0.01 | 0.02 | — |
+| busy background + noise σ=3 | up, ease-in-out | y | bezier | exact | 0.0 % | -0.02 | 0.02 | — |
 | busy background + noise σ=3 | diagonal, spring 170/12 | x | spring | exact | 0.1 % | — | 0.00 | 0.1 % / 0.2 % |
 | busy background + noise σ=3 | scale 1 → 1.6, ease | scale | bezier | exact | 0.6 % | 0.20 | 0.19 | — |
 | busy background + noise σ=3 | fade in, ease-in-out | opacity | bezier | approximate | 0.7 % | -1.02 | 0.39 | — |
@@ -269,7 +269,7 @@ measure of how well the curve explains that footage.
 | 24 | busy background + noise σ=3 | overshoot (back-out) | bezier | cubic-bezier(0.3395, 1.5267, 0.6397, 1.0245) | 0.1 % | 0.033 | -0.24 | 0.00 | 0.0 % |
 | 24 | busy background + noise σ=3 | spring 170/12 (bouncy) | spring | stiffness 169.85, damping 11.983 | 0.0 % | — | — | -0.00 | 0.0 % |
 | 24 | busy background + noise σ=3 | spring 100/10 (Remotion default) | spring | stiffness 99.87, damping 9.975 | 0.1 % | — | — | 0.00 | 0.0 % |
-| 30 | clean | ease | bezier | cubic-bezier(0.2496, 0.0996, 0.2492, 1.0016) | 0.0 % | 0.002 | 0.04 | 0.00 | 0.0 % |
+| 30 | clean | ease | bezier | cubic-bezier(0.25, 0.0995, 0.2498, 0.9997) | 0.0 % | 0.001 | 0.00 | 0.00 | 0.0 % |
 | 30 | clean | ease-in-out | bezier | cubic-bezier(0.421, 0, 0.583, 0.9828) | 0.0 % | 0.017 | -0.16 | 0.00 | 0.0 % |
 | 30 | clean | custom | bezier | cubic-bezier(0.6998, 0.0993, 0.1995, 0.9503) | 0.0 % | 0.001 | 0.01 | -0.00 | 0.0 % |
 | 30 | clean | overshoot (back-out) | bezier | cubic-bezier(0.3401, 1.5541, 0.6412, 1.0042) | 0.0 % | 0.006 | -0.07 | 0.00 | 0.0 % |
@@ -281,7 +281,7 @@ measure of how well the curve explains that footage.
 | 30 | noise σ=4 | overshoot (back-out) | bezier | cubic-bezier(0.3402, 1.5447, 0.6414, 1.0107) | 0.0 % | 0.015 | -0.16 | 0.00 | 0.0 % |
 | 30 | noise σ=4 | spring 170/12 (bouncy) | spring | stiffness 170.02, damping 12.004 | 0.0 % | — | — | 0.00 | 0.0 % |
 | 30 | noise σ=4 | spring 100/10 (Remotion default) | spring | stiffness 99.98, damping 9.998 | 0.0 % | — | — | 0.00 | 0.0 % |
-| 30 | busy background + noise σ=3 | ease | bezier | cubic-bezier(0.2495, 0.1261, 0.2481, 1.0073) | 0.2 % | 0.026 | 0.09 | 0.08 | 0.0 % |
+| 30 | busy background + noise σ=3 | ease | bezier | cubic-bezier(0.2519, 0.1249, 0.2525, 0.9937) | 0.2 % | 0.025 | -0.17 | 0.08 | 0.0 % |
 | 30 | busy background + noise σ=3 | ease-in-out | bezier | cubic-bezier(0.4208, 0, 0.5785, 1) | 0.0 % | 0.001 | 0.01 | -0.01 | 0.0 % |
 | 30 | busy background + noise σ=3 | custom | bezier | cubic-bezier(0.7002, 0.096, 0.2011, 0.9523) | 0.0 % | 0.004 | 0.03 | -0.02 | 0.0 % |
 | 30 | busy background + noise σ=3 | overshoot (back-out) | bezier | cubic-bezier(0.3401, 1.5394, 0.6428, 1.0158) | 0.1 % | 0.021 | -0.22 | 0.00 | 0.0 % |
@@ -312,9 +312,9 @@ measure of how well the curve explains that footage.
 | 30 | clean | fade in, ease-in-out | bezier | cubic-bezier(0.4256, 0, 0.5744, 1) | 0.1 % | 0.006 | 0.13 | -0.07 | 0.1 % |
 | 30 | clean | fade out (box given), ease | bezier | cubic-bezier(0.2578, 0.152, 0.2681, 0.9589) | 0.4 % | 0.052 | -0.83 | 0.15 | 0.1 % |
 | 30 | clean | right, then 1.5 s of rest | bezier | cubic-bezier(0.2508, 0.0993, 0.2512, 0.9949) | 0.0 % | 0.005 | -0.09 | 0.00 | 0.0 % |
-| 30 | clean | right, identical twin 110 px above the start | bezier | cubic-bezier(0.2498, 0.0996, 0.2494, 1.001) | 0.0 % | 0.001 | 0.02 | 0.00 | 0.0 % |
+| 30 | clean | right, identical twin 110 px above the start | bezier | cubic-bezier(0.2502, 0.0995, 0.2502, 0.9985) | 0.0 % | 0.001 | -0.02 | 0.00 | 0.0 % |
 | 30 | busy background + noise σ=3 | left, custom bezier | bezier | cubic-bezier(0.7005, 0.0981, 0.199, 0.9524) | 0.0 % | 0.002 | 0.05 | -0.02 | 0.0 % |
-| 30 | busy background + noise σ=3 | up, ease-in-out | bezier | cubic-bezier(0.4179, 0, 0.5803, 1.003) | 0.0 % | 0.003 | 0.01 | 0.02 | 0.0 % |
+| 30 | busy background + noise σ=3 | up, ease-in-out | bezier | cubic-bezier(0.418, 0, 0.5809, 1) | 0.0 % | 0.002 | -0.02 | 0.02 | 0.0 % |
 | 30 | busy background + noise σ=3 | diagonal, spring 170/12 | spring | stiffness 170.16, damping 12.021 | 0.1 % | — | — | 0.00 | 0.0 % |
 | 30 | busy background + noise σ=3 | scale 1 → 1.6, ease | bezier | cubic-bezier(0.2507, 0.1697, 0.2443, 1) | 0.6 % | 0.070 | 0.20 | 0.19 | 0.2 % |
 | 30 | busy background + noise σ=3 | fade in, ease-in-out | bezier | cubic-bezier(0.4425, 0.0857, 0.5961, 0.9225) | 0.7 % | 0.086 | -1.02 | 0.39 | 0.1 % |

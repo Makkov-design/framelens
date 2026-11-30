@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmdirSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { InvalidInputError } from "../errors.js";
 import { exportSpec, type ExportTarget } from "../export/exporters.js";
 import { Workspace } from "../workspace/workspace.js";
 import { fetchFigma, FigmaTokenError, FIGMA_TOKEN_HELP, parseFigma } from "./figma.js";
@@ -98,7 +99,14 @@ export async function runExact(o: ExactOptions): Promise<ExactResult> {
   let rive: RiveAnalysis | undefined;
 
   if (o.figmaJson !== undefined) {
-    const json = typeof o.figmaJson === "string" ? JSON.parse(o.figmaJson) : o.figmaJson;
+    let json: unknown = o.figmaJson;
+    if (typeof o.figmaJson === "string") {
+      try {
+        json = JSON.parse(o.figmaJson);
+      } catch {
+        throw new InvalidInputError("`figma_json` is not JSON. Pass the response of Figma's REST API (GET /v1/files/:key/nodes) as it was returned.");
+      }
+    }
     ws = new Workspace(o.root, `figma-${sha(JSON.stringify(json))}`);
     analysis = parseFigma(json, { input: "figma_json" });
   } else if (o.source && isFigmaUrl(o.source)) {

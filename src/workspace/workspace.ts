@@ -1,4 +1,5 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { framelensHome } from "../tools/env.js";
@@ -221,7 +222,14 @@ export class Workspace {
   readJson<T>(name: string): T | undefined {
     const file = this.path(name);
     if (!existsSync(file)) return undefined;
-    return JSON.parse(readFileSync(file, "utf8")) as T;
+    try {
+      return JSON.parse(readFileSync(file, "utf8")) as T;
+    } catch (error) {
+      // A file cut short (a crash or a full disk while it was written by an older version) is a missing result:
+      // the tool measures again and writes it whole, instead of failing on this workspace until someone deletes it.
+      if (error instanceof SyntaxError) return undefined;
+      throw error;
+    }
   }
 
   writeJson(name: string, value: unknown): string {
@@ -229,7 +237,16 @@ export class Workspace {
     throwIfCancelled();
     this.ensure();
     const file = this.path(name);
-    writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+    // Written beside the file and moved into place, so a reader (another call, another server on the same folder)
+    // sees the old file or the new one, never a half-written one.
+    const partial = `${file}.${randomBytes(6).toString("hex")}.part`;
+    try {
+      writeFileSync(partial, `${JSON.stringify(value, null, 2)}\n`);
+      renameSync(partial, file);
+    } catch (error) {
+      rmSync(partial, { force: true });
+      throw error;
+    }
     return file;
   }
 
