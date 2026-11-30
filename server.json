@@ -14,13 +14,13 @@
       "mimeType": "image/svg+xml"
     }
   ],
-  "version": "2.3.0",
+  "version": "2.3.1",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "framelens",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

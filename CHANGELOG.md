@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.3.1 — 2026-11-30
+
+A fix release: measurement and correctness bugs that a re-test of 2.3.0 with known-answer clips reproduced. No new
+tools or parameters.
 
 ### Changed
 
