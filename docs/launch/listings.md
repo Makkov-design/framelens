@@ -75,7 +75,7 @@ tar xf mcp-publisher_windows_amd64.tar.gz mcp-publisher.exe
 ```
 
 ```powershell
-cd "D:\Perosnal projects\Youtube-vision-mcp-upgrade"; & "$env:TEMP\mcp-publisher\mcp-publisher.exe" validate
+cd "D:\2 Projects\Frame Lens"; & "$env:TEMP\mcp-publisher\mcp-publisher.exe" validate
 ```
 
 ```powershell
