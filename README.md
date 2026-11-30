@@ -434,7 +434,7 @@ Nothing that fails the check is kept.
 | `FRAMELENS_COOKIES_FROM_BROWSER`, `FRAMELENS_COOKIES_FILE` | — | Opt-in cookies for sites that need your login |
 | `FRAMELENS_BROWSER`, `FRAMELENS_BROWSER_PROFILE` | found automatically, `~/.framelens/browser-profile` | Chrome or Edge for `web` and `login`, and where the login profile lives |
 | `FRAMELENS_COBALT_URL`, `FRAMELENS_COBALT_KEY` | — | Your own cobalt instance and its API key |
-| `FIGMA_TOKEN` | — | A read-only Figma personal access token for `exact` on Figma links (or pass the Figma MCP's `get_motion_context` output as `figma_json`) |
+| `FIGMA_TOKEN` | — | A read-only Figma personal access token for `exact` on Figma links (or pass a saved `/v1/files/:key/nodes` response of Figma's REST API as `figma_json`) |
 | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) | — | Enables the Gemini tools |
 | `GEMINI_MODEL_NAME` | `gemini-flash-lite-latest` | Flash-Lite has the largest free daily quota |
 | `FRAMELENS_FALLBACK_MODELS` | `gemini-flash-latest` | Tried when the main model's daily quota is used up; empty turns this off |

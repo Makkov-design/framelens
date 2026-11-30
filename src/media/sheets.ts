@@ -101,7 +101,8 @@ export async function buildSheets(
           const textFile = join(tmp, `${page}-${i}.txt`);
           writeFileSync(textFile, cells[i]!.label, "utf8");
           parts.push(
-            `drawtext=textfile=${filterValue(textFile)}${font ? `:fontfile=${filterValue(font)}` : ""}` +
+            // expansion=none: the words under a frame are third-party text, and "50% off" is not a drawtext function.
+            `drawtext=textfile=${filterValue(textFile)}:expansion=none${font ? `:fontfile=${filterValue(font)}` : ""}` +
               ":fontsize=17:fontcolor=white:line_spacing=4:x=8:y=h-50",
           );
         }

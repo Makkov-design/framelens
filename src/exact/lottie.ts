@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { InvalidInputError } from "../errors.js";
 import { bezierCss, bezierFamily, type Bezier } from "./easing.js";
 import { readZip } from "./zip.js";
 import type { ExactAnalysis, ExactMove, ExactShot, ExactText } from "./types.js";
@@ -15,6 +16,9 @@ const MAX_DEPTH = 8;
 const MAX_LAYER_VISITS = 20_000;
 const MAX_GROUP_DEPTH = 32;
 const MAX_MOVES = 20_000;
+/** Text documents read and shape items visited, over all layers. A precomp placed n times multiplies both. */
+const MAX_TEXTS = 2_000;
+const MAX_SHAPE_ITEMS = 200_000;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const arr = (v: unknown): number[] | undefined => (typeof v === "number" ? [v] : Array.isArray(v) && v.every((x) => typeof x === "number") ? (v as number[]) : undefined);
 
@@ -45,9 +49,21 @@ export function loadLottieFile(path: string): { json: J; entry?: string; fontsFr
     }
     name ??= [...files.keys()].find((n) => /^(animations|a)\/.+\.json$/.test(n));
     if (!name) throw new Error("This .lottie archive has no animation file (expected animations/<id>.json).");
-    return { json: JSON.parse(files.get(name)!.toString("utf8")), entry: name, fontsFromZip: [...files.keys()].filter((n) => /^(fonts|f)\//.test(n)) };
+    return { json: lottieJson(files.get(name)!, `the animation file in this .lottie archive (${name.slice(0, 80)})`), entry: name, fontsFromZip: [...files.keys()].filter((n) => /^(fonts|f)\//.test(n)) };
   }
-  return { json: JSON.parse(data.toString("utf8")), fontsFromZip: [] };
+  return { json: lottieJson(data, "This file"), fontsFromZip: [] };
+}
+
+/** Parses a Lottie file's text, saying what is wrong in words when it is not JSON. */
+function lottieJson(data: Buffer, what: string): J {
+  try {
+    return JSON.parse(data.toString("utf8"));
+  } catch {
+    throw new InvalidInputError(
+      `${what[0]!.toUpperCase()}${what.slice(1)} is not JSON, so it is not a Lottie animation. ` +
+        "A Lottie file is a .json exported from After Effects (Bodymovin) or LottieFiles, or a .lottie archive; a video or GIF is measured with `plan` or `style` instead.",
+    );
+  }
 }
 
 interface TimeMap {
@@ -67,6 +83,7 @@ interface Ctx {
   assets: Map<string, J>;
   fontMap: Map<string, { family: string; style: string }>;
   layerCount: number;
+  shapeItems: number;
   skippedPaths: number;
   /** Set when a work limit was reached. */
   truncated: Set<string>;
@@ -191,6 +208,11 @@ function walkShapes(items: J[], target: string, weight: number, map: TimeMap, ct
   const shapeWeight = weight * Math.min(1, area ?? 0.05); // Unknown geometry (paths) counts as a small shape: approximate.
   for (const it of items) {
     if (!it || typeof it !== "object") continue;
+    if (ctx.shapeItems >= MAX_SHAPE_ITEMS) {
+      ctx.truncated.add(`more than ${MAX_SHAPE_ITEMS} shape items (precomps included): the rest are not read`);
+      return;
+    }
+    ctx.shapeItems++;
     const here = `${target}/${it.nm ?? it.ty}`;
     if (it.ty === "gr") {
       walkShapes(it.it ?? [], here, weight, map, ctx, depth + 1);
@@ -204,7 +226,7 @@ function walkShapes(items: J[], target: string, weight: number, map: TimeMap, ct
       ctx.unknowns.add(`gradient ${it.ty === "gf" ? "fill" : "stroke"} on ${here}: colours not read`);
     } else if (it.ty === "sh") {
       if (it.ks?.a === 1) ctx.skippedPaths++;
-    } else if (SHAPE_PROPS[it.ty]) {
+    } else if (typeof it.ty === "string" && Object.hasOwn(SHAPE_PROPS, it.ty)) {
       for (const [key, name] of SHAPE_PROPS[it.ty]!) {
         if (it.ty === "tr" && key === "p" && it.p?.s === true) {
           emit(ctx, here, "position.x", it.p.x, map);
@@ -229,6 +251,10 @@ function readText(layer: J, target: string, weight: number, ctx: Ctx) {
   if (docs.length > 1) ctx.unknowns.add(`text content changes over time on ${target} (${docs.length} states; all listed)`);
   if (Array.isArray(layer.t?.a) && layer.t.a.length) ctx.unknowns.add(`text animators on ${target}: per-character motion not converted`);
   for (const d of docs) {
+    if (ctx.texts.length >= MAX_TEXTS) {
+      ctx.truncated.add(`more than ${MAX_TEXTS} text states (precomps included): the rest are not listed`);
+      return;
+    }
     const s = d?.s;
     if (!s || typeof s.t !== "string") continue;
     const font = ctx.fontMap.get(s.f);
@@ -335,6 +361,7 @@ export function parseLottie(j: J, meta: { input: string; url?: string; title?: s
     assets: new Map((j.assets ?? []).filter((a: J) => a?.id !== undefined).map((a: J) => [a.id, a])),
     fontMap,
     layerCount: 0,
+    shapeItems: 0,
     skippedPaths: 0,
     truncated: new Set(),
   };

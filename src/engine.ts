@@ -36,6 +36,7 @@ import {
   type Evidence,
   type MotionSpec,
   type Shot,
+  keepAdded,
 } from "./style/spec.js";
 import { Workspace, type SourceRecord } from "./workspace/workspace.js";
 import { linkTracks } from "./track/link.js";
@@ -228,6 +229,23 @@ export class Engine {
 
   /** Fallback (Gemini) transcripts that failed in a way that would repeat, by source: not asked again in this session. */
   private readonly fallbackFailures = new Map<string, Error>();
+  private readonly workspaceQueues = new Map<string, Promise<unknown>>();
+
+  /**
+   * Runs `work` after the earlier work queued for the same workspace has ended (whether it failed or not): for a
+   * read-modify-write of a workspace file with a long wait in between. Each call keeps its own cancel signal: the
+   * queue only orders the calls. Two servers sharing one folder are not ordered by it.
+   */
+  private serial<T>(ws: Workspace, work: () => Promise<T>): Promise<T> {
+    const earlier = this.workspaceQueues.get(ws.dir) ?? Promise.resolve();
+    const result = earlier.then(work, work);
+    const settled = result.then(() => undefined, () => undefined);
+    this.workspaceQueues.set(ws.dir, settled);
+    void settled.then(() => {
+      if (this.workspaceQueues.get(ws.dir) === settled) this.workspaceQueues.delete(ws.dir);
+    });
+    return result;
+  }
 
   /**
    * The cached transcript, or one built from captions. The fallback engine (Gemini: it uploads the whole video and
@@ -467,9 +485,14 @@ export class Engine {
     const start = Math.max(0, options.start ?? 0);
     let end = Math.min(probe.duration, options.end ?? probe.duration);
     const notes: string[] = [];
-    if (end - start > MAX_STYLE_SECONDS && options.end === undefined) {
+    if (end - start > MAX_STYLE_SECONDS) {
+      // The cap holds for a range given by hand too: every frame of the range is decoded into memory.
       end = start + MAX_STYLE_SECONDS;
-      notes.push(`Analyzed the first ${MAX_STYLE_SECONDS} s; pass start/end for other parts.`);
+      notes.push(
+        options.end === undefined
+          ? `Analyzed the first ${MAX_STYLE_SECONDS} s; pass start/end for other parts.`
+          : `Analyzed ${start.toFixed(1)}–${end.toFixed(1)} s: at most ${MAX_STYLE_SECONDS} s at a time; pass start/end for the rest.`,
+      );
     }
     const range = { start, end };
     const { transcript } = await this.transcript(source);
@@ -521,7 +544,11 @@ export class Engine {
     const overall = mergePalettes(shots.map((s) => ({ swatches: s.palette, weight: s.end - s.start })));
 
     const spec = buildSpec({ record, probe, range, changes, shots, overall, events, transitions, version: options.version, ...(transcript && { transcript }) });
-    // Tracked moves outlive a new style pass: they are measured on their own windows.
+    // What other tools and the agent added to the spec outlives a new style pass (`compare` runs one on the
+    // reference): the beat anchors and the audio block from `audio`, and the typography and systems filled in.
+    const earlier = ws.readJson<MotionSpec>("motion-spec.json");
+    if (earlier) keepAdded(spec, earlier);
+    // Tracked moves outlive it too: they are measured on their own windows.
     const tracks = ws.readJson<TrackedMove[]>("tracks.json");
     if (tracks?.length) linkTracks(spec, tracks);
     const files: Record<string, string> = {
@@ -592,6 +619,9 @@ export class Engine {
       const crossed = (spec?.anchors?.cuts ?? []).map((c) => c.t).filter((t) => Number.isFinite(t) && t > start! + 0.5 / fps && t < end! - 0.5 / fps);
       if (crossed.length) note = `The window crosses ${crossed.length === 1 ? "the cut" : "the cuts"} at ${crossed.map((t) => `${t.toFixed(3)} s`).join(", ")}: the frames on the other side are another picture. Pass a window inside one shot for an element of that shot.`;
     }
+    // From here to the write one call at a time per workspace: the id comes from the tracks on disk, and measuring
+    // takes seconds, so two calls at once took the same id and the second write dropped the first track.
+    return this.serial(ws, async () => {
     const tracks = ws.readJson<TrackedMove[]>("tracks.json") ?? [];
     // A track is the same as an earlier one when it asks for the same window and the same element: another box in
     // the same window is another element (a stagger), and keeps its own track.
@@ -623,13 +653,16 @@ export class Engine {
     const track: TrackedMove = { ...measured, measuredAt: new Date().toISOString() };
     const all = [...tracks.filter((t) => t.id !== id), track].sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
     const files: Record<string, string> = { tracks: ws.writeJson("tracks.json", all) };
-    if (spec) files.spec = ws.writeJson("motion-spec.json", linkTracks(spec, all));
+    // The spec as it is now: `audio` or `style` may have written it while this track was measured.
+    const current = ws.readJson<MotionSpec>("motion-spec.json");
+    if (current) files.spec = ws.writeJson("motion-spec.json", linkTracks(current, all));
     const svgName = (t: TrackedMove) => `track-${t.id}.svg`;
     files.svg = ws.writeText(svgName(track), trackSvg(track));
     const md = trackMarkdown(all, svgName);
     files.report = writeWithMeasuredBlock(ws, "TRACK.md", md.measured, md.skeleton);
     this.progress(ws, `track ${id}: ${track.properties.map((p) => `${p.property} ${p.curve.kind}`).join(", ") || "nothing moved"} (${start.toFixed(2)}–${end.toFixed(2)} s)`);
     return { source, track, files, ...(note && { note }) };
+    });
   }
 
   /**
@@ -641,7 +674,8 @@ export class Engine {
     const { probe, record, ws } = source;
     if (!probe.hasAudio) throw new InvalidInputError("This source has no sound.");
     const start = Math.max(0, options.start ?? 0);
-    const end = Math.min(probe.duration, options.end ?? Math.min(probe.duration, start + MAX_AUDIO_SECONDS));
+    // The cap holds for an end given by hand too: the whole range is read into memory as samples.
+    const end = Math.min(probe.duration, options.end ?? Infinity, start + MAX_AUDIO_SECONDS);
     const range = { start, end };
     const analysis = await analyzeAudio(record.mediaPath, this.options.tools, range);
     const name = `audio-${start.toFixed(2)}-${end.toFixed(2)}`;
@@ -799,15 +833,17 @@ export class Engine {
       const dir = ws.ensure("frames", "compare");
       const a = await extractFrames(ref.source.record.mediaPath, join(dir, "reference"), { at: shown.map((w) => w.t), width: 480 }, ref.source.probe, this.options.tools);
       // Two moments that show the same frame (a low frame rate) are one moment, the less similar of the two.
-      const byFrame = new Map<number, { sample: { t: number; ssim: number }; frame: { t: number; file: string } }>();
+      const byFrame = new Map<number, { sample: { t: number; ssim: number }; frame: { t: number; file: string }; asked: number }>();
       shown.forEach((w, i) => {
         const frame = a[i];
         const previous = frame && byFrame.get(frame.t);
-        if (frame && (!previous || w.ssim < previous.sample.ssim)) byFrame.set(frame.t, { sample: { ...w, t: frame.t }, frame });
+        if (frame && (!previous || w.ssim < previous.sample.ssim)) byFrame.set(frame.t, { sample: { ...w, t: frame.t }, frame, asked: w.t });
       });
       const picked = [...byFrame.values()].sort((x, y) => x.frame.t - y.frame.t);
       worst = picked.map((p) => p.sample);
-      const b = await extractFrames(out.source.record.mediaPath, join(dir, "render"), { at: worst.map((w) => Math.min(w.t, out.source.probe.duration)), width: 480 }, out.source.probe, this.options.tools);
+      const b = await extractFrames(out.source.record.mediaPath, join(dir, "render"), // At the moment asked for, not at the reference frame's time rounded to a millisecond: 0.267 s is after the frame
+        // at 0.2667 s, and the render then showed the next frame beside the reference's.
+        { at: picked.map((p) => Math.min(p.asked, out.source.probe.duration)), width: 480 }, out.source.probe, this.options.tools);
       const pairs = picked.flatMap((p, i) => [{ ...p.frame, side: "reference" }, { ...b[i]!, side: "render" }]);
       [sheet] = await buildSheets(pairs, ws.ensure("sheets"), "compare", { columns: 2, rows: Math.min(8, worst.length), label: (f) => `${(f as { side?: string }).side} · ${f.t.toFixed(2)} s` }, this.options.tools);
     }

@@ -9,7 +9,8 @@ export const FIGMA_TOKEN_HELP =
   "Reading a Figma prototype needs a personal access token. Create one in Figma: Settings → Security → Personal access tokens → " +
   "Generate new token, with the read-only scope \"File content: Read\" (file_content:read) and nothing else. Put it in the " +
   "environment as FIGMA_TOKEN where Frame Lens runs and restart the client; the token is never logged. " +
-  "Alternative without a token: in Claude Code, call the Figma MCP tool get_motion_context for the frame and pass its JSON output as `figma_json`.";
+  "Without a token, `figma_json` takes a response of Figma's REST API (GET /v1/files/:key/nodes) saved by other means. " +
+  "The Figma MCP tool get_motion_context is not a way around it: it returns keyframe animations, not prototype transitions.";
 
 export function parseFigmaUrl(url: string): { fileKey: string; nodeId?: string } {
   let u: URL;
@@ -112,19 +113,23 @@ const PRESETS: Record<string, Bezier> = {
 };
 
 function readEasing(e: J): Pick<ExactMove, "bezier" | "curve" | "easing" | "evidence"> & { note?: string } {
-  const type = String(e?.type ?? "EASE_OUT");
+  const asked = String(e?.type ?? "EASE_OUT");
+  // An own-property lookup: "constructor" or "toString" as an easing type is not a row of the tables below.
+  const type = Object.hasOwn(SPRINGS, asked) || Object.hasOwn(PRESETS, asked) ? asked : "EASE_OUT";
   const cb = e?.easingFunctionCubicBezier;
   if (cb && [cb.x1, cb.y1, cb.x2, cb.y2].every((v: unknown) => typeof v === "number")) {
     const b = [cb.x1, cb.y1, cb.x2, cb.y2].map(r3) as Bezier;
     return { bezier: b, curve: bezierCss(b), easing: bezierFamily(b), evidence: "measured" };
   }
   const sp = e?.easingFunctionSpring ?? (SPRINGS[type] && { mass: SPRINGS[type]![0], stiffness: SPRINGS[type]![1], damping: SPRINGS[type]![2] });
-  if (sp && typeof sp.stiffness === "number") {
+  // Numbers only: the three values are written into the curve text that the spec, STYLE.md and exports carry.
+  const springNumber = (x: unknown) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1e6;
+  if (sp && springNumber(sp.stiffness) && springNumber(sp.damping) && (sp.mass === undefined || springNumber(sp.mass))) {
     const named = SPRINGS[type] && !e?.easingFunctionSpring;
     return { curve: `spring(${sp.mass ?? 1}, ${sp.stiffness}, ${sp.damping})`, easing: "ease-out", evidence: named ? "derived" : "measured" };
   }
   const b = PRESETS[type] ?? PRESETS.EASE_OUT!;
-  return { bezier: b, curve: bezierCss(b), easing: bezierFamily(b), evidence: "derived", note: type };
+  return { bezier: b, curve: bezierCss(b), easing: bezierFamily(b), evidence: "derived", note: asked.slice(0, 40) };
 }
 
 interface Flat {
@@ -197,6 +202,7 @@ export function parseFigma(json: J, meta: { input: string; url?: string; title?:
   const byId = new Map<string, J>();
   const topOf = new Map<string, J>(); // node id → the top-level frame it lives in
   const frames: J[] = [];
+  const frameSet = new Set<J>();
   const owners: { node: J; top: J }[] = [];
   const isFrameLike = (n: J) => ["FRAME", "COMPONENT", "COMPONENT_SET", "INSTANCE", "SECTION"].includes(n.type);
   walk(roots, (n, parents) => {
@@ -204,7 +210,10 @@ export function parseFigma(json: J, meta: { input: string; url?: string; title?:
     const top = [...parents, n].find((p, i) => isFrameLike(p) && (i === 0 || parents[i - 1]?.type === "CANVAS" || parents[i - 1]?.type === "DOCUMENT" || parents[i - 1]?.type === "SECTION"));
     const frame = top ?? [...parents, n].find(isFrameLike);
     if (frame?.id) topOf.set(n.id ?? "", frame);
-    if (frame && !frames.includes(frame) && frame === n) frames.push(n);
+    if (frame && frame === n && !frameSet.has(n)) {
+      frameSet.add(n);
+      frames.push(n);
+    }
     if (reactionsOf(n).length && frame) owners.push({ node: n, top: frame });
   });
   if (!frames.length) for (const r of roots) if (isFrameLike(r)) frames.push(r);
@@ -286,6 +295,11 @@ export function parseFigma(json: J, meta: { input: string; url?: string; title?:
         const A = flatOf(f);
         const B = flatOf(destTop);
         for (const [path, a1] of A) {
+          // At the limit there is nothing left to add: stop comparing layers (the note below says what is missing).
+          if (moves.length >= MAX_MOVES) {
+            unknowns.add(`more than ${MAX_MOVES} Smart Animate changes: the rest are not listed`);
+            break;
+          }
           const b1 = B.get(path);
           if (!b1) continue;
           const diff = (prop: string, x: number | string | undefined, y: number | string | undefined) => {

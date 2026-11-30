@@ -3,7 +3,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pipeline, Readable as NodeReadable } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
+import { callSignal, CancelledError } from "../runtime/call.js";
 import { checkHop, pinnedGet, systemLookup, type Lookup } from "../sources/cobalt.js";
+import { anySignal } from "../tools/download.js";
 
 export interface FetchResponse {
   ok: boolean;
@@ -64,8 +66,11 @@ export async function downloadFile(url: string, dir: string, fetchImpl?: FetchLi
   const parsed = new URL(url);
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("Only http(s) links can be downloaded.");
   if (parsed.username || parsed.password) throw new Error("Links with a user name or password are not accepted.");
-  const signal = AbortSignal.timeout(timeoutMs);
-  const timedOut = () => new Error(`The download from ${parsed.host} did not finish in ${Math.max(1, Math.round(timeoutMs / 1000))} s.`);
+  // The time limit and the call's own cancel signal: a cancelled call must not keep downloading and then write the file.
+  const limit = AbortSignal.timeout(timeoutMs);
+  const cancel = callSignal();
+  const signal = cancel ? anySignal(limit, cancel) : limit;
+  const timedOut = () => (cancel?.aborted ? new CancelledError() : new Error(`The download from ${parsed.host} did not finish in ${Math.max(1, Math.round(timeoutMs / 1000))} s.`));
   let current = parsed;
   let res: { status: number; headers?: { get(name: string): string | null }; body?: ReadableStream<Uint8Array> | null; arrayBuffer?(): Promise<ArrayBuffer> } | undefined;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {

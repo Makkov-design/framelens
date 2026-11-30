@@ -197,11 +197,22 @@ export function fitProperty(times: number[], values: number[], fps: number, opti
   const guessStart = onsetF - 1;
   const guessLength = Math.max(1, offsetF - guessStart);
 
+  // A control point above 1 or below 0 makes the curve leave the range between its two resting values. When the
+  // samples never do (no overshoot, no step back before the start), such a point describes nothing that was seen:
+  // on a slow tail drawn in pixel stairs it lets a longer move fit as closely as the true one (a 30-frame cubic
+  // ease-out was read as 36.7 frames). So the y of both points stays inside 0–1 unless the samples leave the range.
+  const excursionBand = Math.max(0.02, (3 * sigma) / Math.abs(delta));
+  const leavesRange = v.some((x) => {
+    const p = (x - v0) / delta;
+    return p > 1 + excursionBand || p < -excursionBand;
+  });
+  const boundY = (y: number) => (leavesRange ? y : clamp01(y));
   // Bezier: [start frame, length in frames, x1, y1, x2, y2].
   const bezierLoss = (p: number[]) => {
     const d = Math.max(0.3, p[1]!);
-    const b: Bezier = [clamp01(p[2]!), p[3]!, clamp01(p[4]!), p[5]!];
-    return sse((fr) => bezierAt(b, (fr - p[0]!) / d)) + 10 * (out01(p[2]!) ** 2 + out01(p[4]!) ** 2) + (p[1]! < 0.3 ? (0.3 - p[1]!) ** 2 : 0);
+    const b: Bezier = [clamp01(p[2]!), boundY(p[3]!), clamp01(p[4]!), boundY(p[5]!)];
+    const outside = leavesRange ? 0 : out01(p[3]!) ** 2 + out01(p[5]!) ** 2;
+    return sse((fr) => bezierAt(b, (fr - p[0]!) / d)) + 10 * (out01(p[2]!) ** 2 + out01(p[4]!) ** 2 + outside) + (p[1]! < 0.3 ? (0.3 - p[1]!) ** 2 : 0);
   };
   const starts: number[][] = [];
   for (const b of BEZIER_STARTS) for (const [ds, dl] of [[0, 0], [-1.5, 1.5], [0.5, -0.5], [-3, 3]] as const) starts.push([guessStart + ds, Math.max(0.5, guessLength + dl), ...b]);
@@ -211,7 +222,7 @@ export function fitProperty(times: number[], values: number[], fps: number, opti
     const r = polish(bezierLoss, s, [1, 1.5, 0.15, 0.2, 0.15, 0.2]);
     if (r.value < bez.value) bez = r;
   }
-  const bezier: Bezier = [clamp01(bez.x[2]!), bez.x[3]!, clamp01(bez.x[4]!), bez.x[5]!].map((x) => Math.round(x * 10000) / 10000) as Bezier;
+  const bezier: Bezier = [clamp01(bez.x[2]!), boundY(bez.x[3]!), clamp01(bez.x[4]!), boundY(bez.x[5]!)].map((x) => Math.round(x * 10000) / 10000) as Bezier;
   const bezStart = bez.x[0]!;
   const bezLength = Math.max(0.3, bez.x[1]!);
   const bezRmse = rmse(sse((fr) => bezierAt(bezier, (fr - bezStart) / bezLength)));

@@ -102,6 +102,9 @@ describe("GeminiAnalyzer error mapping", () => {
   it.each<[unknown, string]>([
     [apiError(400, "API key not valid. Please pass a valid API key."), "auth"],
     [apiError(403, "Permission denied"), "auth"],
+    // A video Gemini may not open (removed, private, never existed) with a key that works: not a key problem.
+    [apiError(403, "The caller does not have permission"), "video_unavailable"],
+    [apiError(403, "The caller does not have permission to use API key restrictions of this project"), "auth"],
     [apiError(401, "Unauthenticated"), "auth"],
     [apiError(429, "Resource has been exhausted (e.g. check quota)."), "quota"],
     [apiError(404, "models/gemini-test is not found"), "model_not_found"],

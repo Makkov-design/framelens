@@ -60,6 +60,21 @@ export function parseLoudnessLog(stderr: string, offset: number): Pick<AudioAnal
   return { ...(integratedLufs !== undefined && { integratedLufs }), loudness: loudness.filter((_, i) => i % step === 0), silences };
 }
 
+/** Onsets closer than this are one hit: two flux peaks of the same attack refine to the same moment. */
+const SAME_HIT_SECONDS = 0.03;
+
+/** Joins onsets that sit on the same attack, keeping the stronger one, in time order. */
+export function mergeOnsets(onsets: { t: number; strength: number }[]): { t: number; strength: number }[] {
+  const merged: { t: number; strength: number }[] = [];
+  for (const onset of [...onsets].sort((a, b) => a.t - b.t)) {
+    const last = merged[merged.length - 1];
+    if (last && onset.t - last.t < SAME_HIT_SECONDS) {
+      if (onset.strength > last.strength) merged[merged.length - 1] = onset;
+    } else merged.push(onset);
+  }
+  return merged;
+}
+
 export async function analyzeAudio(source: string, tools: MediaTools, range: { start: number; end: number }): Promise<AudioAnalysis> {
   const { stderr } = await tools.exec(tools.ffmpeg, [
     "-hide_banner", "-nostdin",
@@ -71,7 +86,7 @@ export async function analyzeAudio(source: string, tools: MediaTools, range: { s
   const { hopSeconds, flux } = spectralFlux(pcm, SAMPLE_RATE);
   const peaks = pickPeaks(flux, hopSeconds);
   const attacks = peaks.map((o) => refineOnset(pcm, SAMPLE_RATE, o.t));
-  const onsets = peaks.map((o, i) => ({ t: Math.round((attacks[i]! + range.start) * 1000) / 1000, strength: o.strength }));
+  const onsets = mergeOnsets(peaks.map((o, i) => ({ t: Math.round((attacks[i]! + range.start) * 1000) / 1000, strength: o.strength })));
   const tempo = estimateTempo(flux, hopSeconds);
   // The beat grid comes from the same flux frames, so it carries the same lead; shift it by the typical one.
   const leads = peaks.map((o, i) => attacks[i]! - o.t).sort((a, b) => a - b);
