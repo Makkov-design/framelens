@@ -82,3 +82,22 @@ describe("figma limits", () => {
     }
   });
 });
+
+describe("figma: the move limit stops the work", () => {
+  it("two frames with more changed layers than the limit return quickly, with the note", () => {
+    const box = (x: number) => ({ x, y: x, width: 10 + x, height: 10 + x });
+    const frame = (id: string, shift: number, reactions: object[] = []) => ({
+      id, name: id, type: "FRAME", absoluteBoundingBox: { x: 0, y: 0, width: 100, height: 100 },
+      children: Array.from({ length: 6000 }, (_, i) => ({ id: `${id}:${i}`, name: `layer ${i}`, type: "RECTANGLE", absoluteBoundingBox: box(i + shift) })),
+      reactions,
+    });
+    const go = [{ trigger: { type: "ON_CLICK" }, actions: [{ type: "NODE", destinationId: "2:1", navigation: "NAVIGATE", transition: { type: "SMART_ANIMATE", duration: 0.3, easing: { type: "EASE_OUT" } } }] }];
+    const json = { nodes: { "1:1": { document: frame("1:1", 0, go) }, "2:1": { document: frame("2:1", 5) } } };
+    const t0 = Date.now();
+    const a = parseFigma(json, { input: "figma_json" });
+    expect(Date.now() - t0).toBeLessThan(5000);
+    // 6,000 layers × 4 changed properties is over the limit of 20,000 moves.
+    expect(a.moves.length).toBeLessThanOrEqual(20_001);
+    expect(a.unknowns.join(" ")).toMatch(/more than 20000 Smart Animate changes/);
+  });
+});

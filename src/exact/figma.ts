@@ -124,7 +124,7 @@ function readEasing(e: J): Pick<ExactMove, "bezier" | "curve" | "easing" | "evid
   const sp = e?.easingFunctionSpring ?? (SPRINGS[type] && { mass: SPRINGS[type]![0], stiffness: SPRINGS[type]![1], damping: SPRINGS[type]![2] });
   // Numbers only: the three values are written into the curve text that the spec, STYLE.md and exports carry.
   const springNumber = (x: unknown) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1e6;
-  if (sp && springNumber(sp.stiffness) && springNumber(sp.damping) && (sp.mass === undefined || springNumber(sp.mass))) {
+  if (sp && springNumber(sp.stiffness) && springNumber(sp.damping) && (sp.mass === undefined || (springNumber(sp.mass) && sp.mass > 0))) {
     const named = SPRINGS[type] && !e?.easingFunctionSpring;
     return { curve: `spring(${sp.mass ?? 1}, ${sp.stiffness}, ${sp.damping})`, easing: "ease-out", evidence: named ? "derived" : "measured" };
   }

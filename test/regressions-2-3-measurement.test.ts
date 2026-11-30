@@ -104,6 +104,18 @@ describe.skipIf(!tools)("re-test of 2.3.0 on clips with known answers", () => {
     expect(again.audio.hits?.length).toBe(before.audio.hits?.length);
     expect(again.typography).toEqual(before.typography);
 
+    // A pass over another range finds other cuts (none before 1.8 s): the beats and the tempo stay, but the share of
+    // cuts on a beat was derived from the earlier cuts and goes, with its label.
+    expect(before.audio.cut_on_beat_ratio).toBe(1);
+    await engine.style(clicks, { start: 0, end: 1.8, version: "test" });
+    const part = specOf(ws);
+    expect(part.anchors.cuts).toEqual([]);
+    expect(part.anchors.beats).toEqual(before.anchors.beats);
+    expect(part.audio.tempo_bpm).toBe(before.audio.tempo_bpm);
+    expect(part.audio.cut_on_beat_ratio).toBeUndefined();
+    expect(part.audio.evidence?.cut_on_beat_ratio).toBeUndefined();
+    expect(part.audio.evidence?.tempo_bpm).toBe("derived");
+
     const compared = await engine.compare(clicks, clicks, "test");
     expect(specOf(ws).anchors.beats).toEqual(before.anchors.beats);
     // The same file on both sides: every pair on the sheet shows the same moment.

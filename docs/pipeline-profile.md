@@ -92,6 +92,9 @@ build.
   fields: `style` kept the tracks but threw away the beats and the audio block, and `compare` runs `style`. A test
   runs the tools as a chain (`style` → `audio` → `style` → `compare`) and compares the spec before and after
   (`test/regressions-2-3-measurement.test.ts`); a new tool that adds to the spec gets a line in `keepAdded`.
+  What is kept must still be true of the new pass: a value derived from data the pass replaced (the share of cuts
+  on a beat, after the cuts changed) is dropped with its label, not carried over. The chain test runs a second pass
+  over another range for this.
 - A read of a workspace file, a long `await`, then a write of the same file is a race between two calls: two `track`
   calls took the same id. Such a section goes through `Engine.serial(ws, …)` and reads the file again inside it. Code
   with no `await` between the read and the write (`audio`, `style`) needs nothing. Test it with `Promise.all`.
@@ -106,6 +109,9 @@ build.
   counter with a named maximum and stops there with a note; test with a small file that multiplies.
 - Advice in an error message or a tool description is a claim like any other: check it against the code and run it
   once. The Figma "no token" route named a tool whose output Frame Lens never read.
+- Every line under `### Fixed` in the CHANGELOG has a test that runs it: before asking for the audit, go down the
+  list and name the test for each line. Two lines of this batch (a cancelled download, the Figma move limit) had
+  none until the audit asked.
 - Tests with known answers come from outside the code's own assumptions too: every bug in this batch passed the
   existing suite and the benchmark, and was found by clips made independently (a cubic ease-out, clicks every half
   second, two moves in two shots) run through the tools as a chain. A curve fit is tested on samples as the tracker
