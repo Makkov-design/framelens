@@ -109,9 +109,11 @@ build.
   counter with a named maximum and stops there with a note; test with a small file that multiplies.
 - Advice in an error message or a tool description is a claim like any other: check it against the code and run it
   once. The Figma "no token" route named a tool whose output Frame Lens never read.
-- Every line under `### Fixed` in the CHANGELOG has a test that runs it: before asking for the audit, go down the
-  list and name the test for each line. Two lines of this batch (a cancelled download, the Figma move limit) had
-  none until the audit asked.
+- Every line under `### Fixed` in the CHANGELOG has a test that fails without the fix: before asking for the audit,
+  go down the list, name the test for each line, and run each new test once against the base source (check out the
+  base `src`, run the file, restore). In this batch a cancelled download had no test until the audit asked, and a
+  test written for the Figma move limit passed on the old code too: that change was not a fix, and moved to
+  `### Changed`.
 - Tests with known answers come from outside the code's own assumptions too: every bug in this batch passed the
   existing suite and the benchmark, and was found by clips made independently (a cubic ease-out, clicks every half
   second, two moves in two shots) run through the tools as a chain. A curve fit is tested on samples as the tracker

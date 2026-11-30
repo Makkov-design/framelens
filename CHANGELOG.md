@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- `exact` (Figma): comparing layers stops at the move limit instead of going through the rest with nothing left to
+  add. The limit and its note are as before.
+
 ### Fixed
 
 - `style` no longer throws away what was added to `motion-spec.json` after the first pass. A second `style`, and
@@ -28,8 +33,8 @@
 - `exact` (Lottie): text states and shape items have limits of their own. Nested precomps multiply them: a 0.5 MB file
   kept the server busy for 16 s and ended in "Invalid string length". Shape types and Figma easing names that match
   an Object method (`constructor`, `toString`) are ignored instead of being looked up.
-- `exact` (Figma): comparing layers stops when the move limit is reached; a spring's mass, stiffness and damping must
-  be numbers before they are written into the curve text.
+- `exact` (Figma): a spring's mass, stiffness and damping must be numbers (the mass above zero) before they are
+  written into the curve text.
 - `exact`: the token help and the tool description no longer say that the Figma MCP tool `get_motion_context` is a way
   to read a prototype without a token: it returns keyframe animations, not prototype transitions, and Frame Lens never
   read its output. Without a token, `figma_json` takes a saved response of Figma's REST API.

@@ -75,15 +75,17 @@ describe("figma limits", () => {
       reactions,
     });
     const to = (easing: object) => [{ trigger: { type: "ON_CLICK" }, actions: [{ type: "NODE", destinationId: "2:1", navigation: "NAVIGATE", transition: { type: "SMART_ANIMATE", duration: 0.3, easing } }] }];
-    for (const easing of [{ type: "constructor" }, { type: "toString" }, { type: "CUSTOM_SPRING", easingFunctionSpring: { mass: "1); alert(1", stiffness: 100, damping: "x" } }]) {
+    const springs = [{ mass: "1); alert(1", stiffness: 100, damping: "x" }, { mass: 0, stiffness: 100, damping: 10 }];
+    for (const easing of [{ type: "constructor" }, { type: "toString" }, ...springs.map((easingFunctionSpring) => ({ type: "CUSTOM_SPRING", easingFunctionSpring }))]) {
       const json = { nodes: { "1:1": { document: frame("1:1", 0, to(easing)) }, "2:1": { document: frame("2:1", 50) } } };
       const a = parseFigma(json, { input: "figma_json" });
-      for (const move of a.moves) expect(String(move.curve ?? "")).not.toMatch(/alert|function|\[native code\]/);
+      for (const move of a.moves) expect(String(move.curve ?? "")).not.toMatch(/alert|function|\[native code\]|spring\(0,/);
     }
   });
 });
 
-describe("figma: the move limit stops the work", () => {
+// A guard of the limit and its note (both older than this file), not a regression test of a fix.
+describe("figma: the move limit", () => {
   it("two frames with more changed layers than the limit return quickly, with the note", () => {
     const box = (x: number) => ({ x, y: x, width: 10 + x, height: 10 + x });
     const frame = (id: string, shift: number, reactions: object[] = []) => ({
