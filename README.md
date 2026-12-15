@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/v/framelens?color=2f9e44&label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/dm/framelens?color=2f9e44" alt="npm downloads"></a>
+  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/v/framelens?color=242430&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/dm/framelens?color=242430" alt="npm downloads"></a>
   <a href="https://github.com/Makkov-design/framelens/actions/workflows/ci.yml"><img src="https://github.com/Makkov-design/framelens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>
-  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-server-0b1f14" alt="MCP server"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-242430" alt="MIT licence"></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-server-242430" alt="MCP server"></a>
   <a href="https://github.com/Makkov-design/framelens/stargazers"><img src="https://img.shields.io/github/stars/Makkov-design/framelens?style=social" alt="GitHub stars"></a>
 </p>
 

@@ -1,5 +1,5 @@
 /* Both images are rendered by node scripts/site/readme-shots.mjs. */
-body { margin: 0; background: #000; color: #fff; }
+body { margin: 0; background: #242430; color: #efe8d8; }
 .banner { width: 1280px; height: 640px; }
 .og { width: 1200px; height: 630px; }
 main {
@@ -18,7 +18,7 @@ header img { display: block; width: 82px; height: 82px; object-fit: contain; }
 h1 {
   margin: 38px 0 30px -.045em;
   font: 700 105px/.97 "Panchang", sans-serif;
-  letter-spacing: -.042em;
+  letter-spacing: -.025em;
 }
 .og h1 { font-size: 99px; }
 p {
@@ -26,7 +26,7 @@ p {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #acb1bc;
+  color: #d4cdda;
   font-size: 29px;
   letter-spacing: -.015em;
 }
@@ -34,7 +34,7 @@ p::before {
   content: "";
   width: 9px;
   height: 9px;
-  background: #ffa77a;
+  background: #efe8d8;
   border-radius: 50%;
 }
 figure {
@@ -46,7 +46,7 @@ figure {
   width: 44%;
   overflow: hidden;
 }
-figure img { position: absolute; height: 132%; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+figure img { mix-blend-mode: screen; position: absolute; height: 132%; top: 50%; left: 50%; transform: translate(-50%,-50%); }
 figure::before { top: 0; z-index: 1; }
 figure::before, figure::after {
   content: "";
@@ -66,9 +66,9 @@ figure::after { bottom: 0; transform: scaleY(-1); }
   right: var(--edge);
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
-  background: #141518;
+  background: #363545;
   gap: 2px;
-  border-block: 1px solid #27292d;
+  border-block: 1px solid #464554;
 }
 .strip img { width: 100%; height: 37px; object-fit: cover; }
 /* Three cuts in Lens Study, at 2, 4 and 6 seconds. */
@@ -79,5 +79,5 @@ figure::after { bottom: 0; transform: scaleY(-1); }
   bottom: -4px;
   width: 2px;
   margin-left: -1px;
-  background: #ffa77a;
+  background: #efe8d8;
 }

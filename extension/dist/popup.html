@@ -5,29 +5,30 @@
     <title>Frame Lens</title>
     <style>
       :root {
-        --bg: #ffffff;
-        --fg: #16171d;
-        --muted: #5d6170;
-        --line: #e3e4ea;
-        --accent: #2f6fe0;
-        --rec: #d93025;
+        --bg: #efe8d8;
+        --fg: #242430;
+        --muted: #575160;
+        --line: #bfb5ac;
+        --accent: #685180;
+        --rec: #a42123;
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #16171d;
-          --fg: #eceef4;
-          --muted: #9da2b3;
-          --line: #2c2e38;
-          --accent: #7aa7ff;
-          --rec: #ff6b5e;
+          --bg: #242430;
+          --fg: #efe8d8;
+          --muted: #c0bbca;
+          --line: #4a4956;
+          --accent: #ded3f8;
+          --rec: #ff988e;
         }
       }
       * { box-sizing: border-box; }
       body { margin: 0; width: 320px; background: var(--bg); color: var(--fg); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
       header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-      h1 { margin: 0; font-size: 14px; font-weight: 650; }
-      header p { margin: 2px 0 0; color: var(--muted); }
+      h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 650; }
+      h1 img { border-radius: 6px; }
+      header p { margin: 6px 0 0; color: var(--muted); }
       main { padding: 12px 16px 16px; display: grid; gap: 10px; }
       button { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--fg); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
       button:hover { border-color: var(--accent); }
@@ -42,7 +43,7 @@
   </head>
   <body>
     <header>
-      <h1>Frame Lens</h1>
+      <h1><img src="icons/48.png" width="24" height="24" alt="">Frame Lens</h1>
       <p>Saves to Downloads/FrameLens. Nothing leaves this computer.</p>
     </header>
     <main>
