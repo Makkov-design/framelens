@@ -11,6 +11,23 @@ Frame Lens 2.4.0 measured the 1600 × 900 MP4 at 24 fps. The player reads the cu
 and colour swatches from [reading.json](../reading.json).
 [Reproduce the measurements](../../../scripts/film/README.md#check-the-edit-against-the-rendered-mp4).
 
+## Site examples
+
+The repository's MIT licence excludes the media listed below. Their use does not imply a partnership or endorsement.
+
+- [Blender 4.2 LTS - Showcase Reel](https://video.blender.org/w/uYK7X52m2Y7RyahL4wjKaM) by Blender and
+  [the credited artists](https://commons.wikimedia.org/wiki/File:Blender_4.2_LTS_-_Showcase_Reel.webm#Summary),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `assets/examples/blender.mp4` is a silent excerpt
+  covering source frames 313 through 413 inclusive at 24 fps, cropped to 2.4:1 and resized.
+  `drive-*.webp` are stills from the reel. `character.webp` captures the frame at 46.66 seconds.
+- [Wikipedia 25 Anthem, 15-second cut](https://commons.wikimedia.org/wiki/File:Kin_Wikipedia_25_Anthem_15%22_16x9.webm)
+  by the Wikimedia Foundation ([full credits on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kin_Wikipedia_25_Anthem_15%22_16x9.webm#Attributions)).
+  `assets/examples/wiki-*.webp` are resized frames. `contact-sheet.webp` combines selected frames and
+  `spectrum.png` visualises the soundtrack. The original and these adaptations are licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Canvas Agents and CMS Agents](https://www.framer.com/brand/) are unaltered product shots courtesy of Framer
+  (`assets/examples/framer.jpg` and `assets/examples/cms.jpg`, respectively). Framer's own usage terms apply.
+
 ## Client icons
 
 The compatibility list uses [Lobe Icons 1.107.0](https://github.com/lobehub/lobe-icons) under the

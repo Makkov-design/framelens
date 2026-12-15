@@ -44,7 +44,7 @@
   <div class="container bar">
     <a class="wordmark" href="./" aria-label="Frame Lens home"><img src="assets/mark.svg" width="38" height="38" alt="">Frame Lens</a>
     <nav aria-label="Sections">
-      <a href="#goals">Workflows</a><a href="#export">Motion</a><a href="#accuracy">Accuracy</a><a href="#use-cases">Research</a>
+      <a href="#goals">Workflows</a><a href="#examples">Examples</a><a href="#export">Motion</a><a href="#accuracy">Accuracy</a><a href="#use-cases">Research</a>
     </nav>
     <a class="github" href="https://github.com/Makkov-design/framelens"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.82-.26.82-.56v-2.2c-3.34.72-4.04-1.42-4.04-1.42-.55-1.36-1.33-1.72-1.33-1.72-1.08-.74.09-.73.09-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.8 2.8 1.28 3.48.98.11-.76.42-1.28.76-1.58-2.66-.3-5.46-1.31-5.46-5.84 0-1.29.47-2.35 1.24-3.17-.12-.3-.54-1.51.12-3.14 0 0 1-.32 3.3 1.2a11.5 11.5 0 0 1 6 0c2.29-1.52 3.3-1.2 3.3-1.2.65 1.63.24 2.84.12 3.14a4.54 4.54 0 0 1 1.23 3.17c0 4.54-2.8 5.53-5.47 5.83.43.37.81 1.1.81 2.21v3.24c0 .31.22.67.83.56A11.8 11.8 0 0 0 12 .5Z"/></svg>GitHub</a>
     <a class="btn small" href="#install">Get started <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down-right"></use></svg></a>
@@ -58,7 +58,7 @@
         <p class="lead">Give your AI agent a video. Frame Lens runs locally over MCP to measure cuts, fit easing curves and extract colours and beats.</p>
         <div class="actions">
           <a class="btn primary" href="#install">Install Frame Lens <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down-right"></use></svg></a>
-          <a class="textlink" href="#goals">How it works <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down"></use></svg></a>
+          <a class="textlink" href="#edit">How it works <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down"></use></svg></a>
         </div>
       </div>
       <figure class="monitor" aria-label="Lens Study, an interactive product film">
@@ -79,9 +79,6 @@
         <div class="clock"><span id="time">00:00:00</span><span id="end"></span></div>
         <span class="count" id="cuts"></span>
         <div class="palette"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#swatch-book"></use></svg><div id="swatches"></div></div>
-        <button id="expand" type="button" aria-label="Full screen" aria-pressed="false" hidden><svg class="icon enter" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#maximize"></use></svg><svg class="icon leave" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#minimize"></use></svg></button>
-        <a class="download" href="assets/reading.json" download title="Download analysis JSON" aria-label="Download analysis JSON"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#file-json"></use></svg></a>
-        <a class="download" href="assets/demo.mp4" title="Download the sample film" download aria-label="Download the sample film"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#download"></use></svg></a>
       </div>
       <div class="timeline">
         <div class="scale" aria-hidden="true"></div>
@@ -111,36 +108,42 @@
           <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#devin"></use></svg>Devin Local</li>
         </ul>
       </div>
-      <button class="toggle-rail" type="button" aria-label="Pause client logos" hidden><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#pause"></use></svg><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#play"></use></svg></button>
     </div>
   </section>
-  <section id="edit" class="edit container" aria-label="Inside the edit of Lens Study" hidden>
-    <div class="viewer" aria-hidden="true">
-      <div class="screen">
-        <img src="assets/frames/cut-48.webp" width="1120" height="630" alt="" loading="lazy">
-        <img class="before" src="assets/frames/cut-47.webp" width="1120" height="630" alt="" loading="lazy">
+  <section id="edit" class="edit container" aria-label="Inside the Blender 4.2 showcase">
+    <div class="viewer" data-scene="0">
+      <div class="screen" aria-hidden="true">
+        <img src="assets/examples/drive-41.webp" width="1200" height="500" alt="" loading="lazy">
+        <img class="before" src="assets/examples/drive-40.webp" width="1200" height="500" alt="" loading="lazy">
         <div class="seam"></div>
-        <div class="times"><span>00:01:23</span><span>00:02:00</span></div>
-        <div class="samples"></div>
-        <div class="assembly"></div>
+        <div class="times"><span>00:01:16</span><span>00:01:17</span></div>
+        <div class="samples"><span style="--i:0; background:#0D0F12">#0D0F12</span><span style="--i:1; background:#1E2C41">#1E2C41</span><span style="--i:2; background:#2856A3">#2856A3</span><span style="--i:3; background:#60768E">#60768E</span></div>
+        <div class="assembly">
+          <figure style="--i:0"><img src="assets/examples/drive-10.webp" width="1200" height="500" alt="" loading="lazy"><figcaption>22 frames</figcaption></figure>
+          <figure style="--i:1"><img src="assets/examples/drive-40.webp" width="1200" height="500" alt="" loading="lazy"><figcaption>19 frames</figcaption></figure>
+          <figure style="--i:2"><img src="assets/examples/drive-60.webp" width="1200" height="500" alt="" loading="lazy"><figcaption>31 frames</figcaption></figure>
+          <figure style="--i:3"><img src="assets/examples/drive-87.webp" width="1200" height="500" alt="" loading="lazy"><figcaption>29 frames</figcaption></figure>
+        </div>
+        <video id="drive" muted playsinline preload="none" width="1200" height="500" src="assets/examples/blender.mp4"></video>
       </div>
-      <div class="progress"><i></i><i></i><i></i></div>
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <div class="beats">
       <div>
         <h2>Find the cut<em>.</em></h2>
-        <p>At exactly two seconds, the lens fills the frame. Step from frame 47 to 48 to see the last frame of the wide shot and the first close-up.</p>
-        <button type="button" class="replay" id="inspect"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#step-forward"></use></svg>Inspect frame 47</button>
+        <p>Watch the wheel in <a href="https://video.blender.org/w/uYK7X52m2Y7RyahL4wjKaM">Blender’s showcase</a>. At frame 40 it fills the shot. One frame later, you’re racing down the street.</p>
+        <button type="button" class="replay" id="inspect"><svg class="icon play" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#play"></use></svg><svg class="icon stop" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#square"></use></svg><span>Play the sequence</span></button>
       </div>
       <div>
         <h2>Lift the palette<em>.</em></h2>
-        <p>Four dominant colours from the first close-up. Copy them as CSS variables to start matching the shot in your own design.</p>
+        <p>Frame Lens picked out four colours in the wheel close-up. Copy the paint’s electric blue and the shadows around it into your stylesheet.</p>
         <button type="button" class="replay" id="copy-palette"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy CSS colours</button>
+        <pre id="palette-text" hidden></pre>
       </div>
       <div>
         <h2>Keep the timing<em>.</em></h2>
-        <p>Each of the four shots lasts 48 frames. Download the start time, end time and frame count for each shot to plan your own edit.</p>
-        <a class="btn small" id="shot-list" download="lens-study.csv" href="assets/reading.json"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#download"></use></svg>Download shot list</a>
+        <p>The wheel gets 19 frames. The wide shot holds for 31. Take the timing of all four shots into your next edit.</p>
+        <a class="btn small" id="shot-list" download="blender-showcase.csv" href="assets/examples/shots.csv"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#download"></use></svg>Download shot list</a>
       </div>
     </div>
   </section>
@@ -156,13 +159,13 @@
         <button role="tab" type="button" id="g-sound" aria-controls="p-sound" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#audio-lines"></use></svg>Sound</button>
       </div>
       <div class="panel" role="tabpanel" id="p-style" aria-labelledby="g-style">
-        <p class="ask">“Use this as a reference for my product promo.”</p>
+        <p class="ask">“Break down the pacing of Wikipedia’s 15-second ad.”</p>
         <ol class="passes">
-          <li><code>boundaries</code> every cut, ten samples a second</li>
-          <li><code>frames</code> one sheet of the whole piece</li>
-          <li><code>frames</code> every frame around each move</li>
-          <li><code>style</code> shots, palette, moves and easing</li>
-          <li><code>track</code> fit curves to the moves that matter</li>
+          <li><code>boundaries</code> flag sudden changes in the picture</li>
+          <li><code>frames</code> lay out the spot as a contact sheet</li>
+          <li><code>frames</code> check both sides of each cut</li>
+          <li><code>style</code> read the palette and shot lengths</li>
+          <li><code>track</code> fit the motion of the browser windows</li>
           <li><code>export</code> a starter project, then <code>compare</code></li>
         </ol>
       </div>
@@ -196,24 +199,109 @@
         </ol>
       </div>
       </div>
-      <figure class="contact"><div class="sheet"><img src="assets/frames/01.webp" data-frame="8" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/03.webp" data-frame="24" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/05.webp" data-frame="40" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/07.webp" data-frame="56" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/09.webp" data-frame="72" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/11.webp" data-frame="88" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/13.webp" data-frame="104" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/15.webp" data-frame="120" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/17.webp" data-frame="136" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/19.webp" data-frame="152" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/21.webp" data-frame="168" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/23.webp" data-frame="184" width="384" height="216" alt="" loading="lazy"></div><figcaption class="visually-hidden">Twelve frames sampled from Lens Study</figcaption></figure>
+      <figure class="contact">
+        <div class="sheet">
+          <img src="assets/examples/wiki-12.webp" data-frame="12" width="800" height="450" alt="A paywall over a Wikipedia article" loading="lazy">
+          <img src="assets/examples/wiki-51.webp" data-frame="51" width="800" height="450" alt="Overlapping browser windows" loading="lazy">
+          <img src="assets/examples/wiki-86.webp" data-frame="86" width="800" height="450" alt="A page turns over the ocean" loading="lazy">
+          <img src="assets/examples/wiki-106.webp" data-frame="106" width="800" height="450" alt="Clouds reflected in water" loading="lazy">
+          <img src="assets/examples/wiki-131.webp" data-frame="131" width="800" height="450" alt="A Wikipedia window in the sky" loading="lazy">
+          <img src="assets/examples/wiki-164.webp" data-frame="164" width="800" height="450" alt="A rose in full bloom" loading="lazy">
+          <img src="assets/examples/wiki-170.webp" data-frame="170" width="800" height="450" alt="A smiling child" loading="lazy">
+          <img src="assets/examples/wiki-192.webp" data-frame="192" width="800" height="450" alt="Portrait in a Wikipedia article" loading="lazy">
+          <img src="assets/examples/wiki-217.webp" data-frame="217" width="800" height="450" alt="An image in the photo gallery" loading="lazy">
+          <img src="assets/examples/wiki-235.webp" data-frame="235" width="800" height="450" alt="Blue jigsaw pieces" loading="lazy">
+          <img src="assets/examples/wiki-269.webp" data-frame="269" width="800" height="450" alt="The donation message" loading="lazy">
+          <img src="assets/examples/wiki-341.webp" data-frame="341" width="800" height="450" alt="Wikipedia’s closing wordmark" loading="lazy">
+        </div>
+        <figcaption><a href="https://commons.wikimedia.org/wiki/File:Kin_Wikipedia_25_Anthem_15%22_16x9.webm">Wikipedia 25</a> · 15 seconds · Wikimedia Foundation · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
+      </figure>
+      <dialog id="still" aria-labelledby="still-title">
+        <img src="assets/examples/wiki-12.webp" width="800" height="450" alt="" loading="lazy">
+        <div>
+          <span id="still-title" aria-live="polite"></span>
+          <button type="button" aria-label="Previous sample"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-left"></use></svg></button>
+          <button type="button" aria-label="Next sample"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+          <button type="button" aria-label="Close preview" autofocus><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#x"></use></svg></button>
+        </div>
+      </dialog>
     </div>
     <div id="sources" class="sources">
-      <h3 id="sources-h">What can it read?</h3>
+      <h3 id="sources-h">Supported inputs</h3>
       <div><h4><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#video"></use></svg>Video &amp; audio</h4><p>Measure local files, GIFs, tab recordings and public links from YouTube and hundreds of other sites.</p></div>
       <div><h4><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#globe"></use></svg>Live websites</h4><p>Read the browser’s actual animation curves, timings, fonts and colours. Capture your own signed-in tab with the <a href="https://github.com/Makkov-design/framelens/tree/main/extension">extension</a>.</p></div>
       <div><h4><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#layers"></use></svg>Design files</h4><p>Read keyframes from Lottie, dotLottie and Rive files, or transitions from a Figma prototype.</p></div>
+    </div>
+  </section>
+  <section id="examples" class="section container" aria-labelledby="examples-h">
+    <h2 id="examples-h">What can I analyse<em>?</em></h2>
+    <div class="library" data-switch>
+      <div role="tablist" aria-label="Video examples" aria-orientation="vertical">
+        <button type="button" role="tab" id="tab-promo" aria-controls="example-promo" aria-selected="true"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#clapperboard"></use></svg>Product promos<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+        <button type="button" role="tab" id="tab-ads" aria-controls="example-ads" aria-selected="false"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#megaphone"></use></svg>Ads<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+        <button type="button" role="tab" id="tab-motion" aria-controls="example-motion" aria-selected="false"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#spline"></use></svg>Fast motion<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+        <button type="button" role="tab" id="tab-animation" aria-controls="example-animation" aria-selected="false"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#gallery-horizontal-end"></use></svg>Animation<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+        <button type="button" role="tab" id="tab-podcasts" aria-controls="example-podcasts" aria-selected="false"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#mic"></use></svg>Podcasts<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+        <button type="button" role="tab" id="tab-youtube" aria-controls="example-youtube" aria-selected="false"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#monitor-play"></use></svg>YouTube<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+        <button type="button" role="tab" id="tab-guides" aria-controls="example-guides" aria-selected="false"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#graduation-cap"></use></svg>Tutorials<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+        <button type="button" role="tab" id="tab-sound" aria-controls="example-sound" aria-selected="false"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#audio-waveform"></use></svg>Sound design<svg class="icon go" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-right"></use></svg></button>
+      </div>
+      <div role="tabpanel" id="example-promo" aria-labelledby="tab-promo">
+        <div class="example-media"><img class="product" src="assets/examples/framer.jpg" width="1024" height="768" alt="Framer’s canvas with a responsive landing page" loading="lazy"></div>
+        <h3>How does the product reveal work?</h3>
+        <p>Measure each zoom and pause in a Framer screen recording. Export a CSS starter with the same timing.</p>
+        <button type="button" class="replay" data-copy="ask-promo"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-promo" hidden>Find each zoom and pause in my product demo. Show the start and end frames, then export a CSS starter with placeholders for my own design.</p>
+      </div>
+      <div role="tabpanel" id="example-ads" aria-labelledby="tab-ads">
+        <div class="example-media"><img src="assets/examples/wiki-169.webp" alt="A rose opening in the Wikipedia ad" loading="lazy"><img src="assets/examples/wiki-170.webp" alt="The portrait after the cut" loading="lazy"></div>
+        <h3>Where does the ad switch to a face?</h3>
+        <p>In Wikipedia’s spot the rose gives way to a portrait at frame 170, just over seven seconds in.</p>
+        <button type="button" class="replay" data-copy="ask-ads"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-ads" hidden>Find the first cut from the flower to the portrait. Give me the time, the frame number and the two frames around the cut.</p>
+      </div>
+      <div role="tabpanel" id="example-motion" aria-labelledby="tab-motion">
+        <div class="example-media"><div class="trail" aria-hidden="true"><i></i></div></div>
+        <h3>How fast does it settle?</h3>
+        <p>Track a moving element frame by frame. Get its path, a fitted easing curve and the error in pixels.</p>
+        <button type="button" class="replay" data-copy="ask-motion"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-motion" hidden>Track the moving object frame by frame. Give me its duration, position samples, a CSS easing curve and the fit error in pixels.</p>
+      </div>
+      <div role="tabpanel" id="example-animation" aria-labelledby="tab-animation">
+        <div class="example-media"><img src="assets/examples/character.webp" alt="An animated character from Blender’s showcase" loading="lazy"></div>
+        <h3>Which poses make the turn feel sharp?</h3>
+        <p>Step through a character turn. A contact sheet makes the anticipation, held poses and follow-through easy to compare.</p>
+        <button type="button" class="replay" data-copy="ask-animation"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-animation" hidden>Locate the character turn. Show every frame around it in a timestamped contact sheet and mark any held poses.</p>
+      </div>
+      <div role="tabpanel" id="example-podcasts" aria-labelledby="tab-podcasts">
+        <div class="example-media"><div class="quotes"><a href="https://www.youtube.com/watch?v=dRIYA785FdI&amp;t=1912s"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#circle-play"></use></svg>31:52 <b>Monthly sales</b></a><a href="https://www.youtube.com/watch?v=dRIYA785FdI&amp;t=1965s"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#circle-play"></use></svg>32:45 <b>Total sales</b></a></div></div>
+        <h3>Where did the guest give that number?</h3>
+        <p>In our <a href="#use-cases">interview example</a>, two figures 53 seconds apart cover different periods. Check the surrounding words before quoting either one.</p>
+        <button type="button" class="replay" data-copy="ask-podcasts"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-podcasts" hidden>Find every sales figure in this interview. Give the timestamp, the quoted words, the unit and the period for each. Flag anything the speaker leaves unclear.</p>
+      </div>
+      <div role="tabpanel" id="example-youtube" aria-labelledby="tab-youtube">
+        <div class="example-media"><a class="range" href="https://www.youtube.com/watch?v=H-6TIKu3fRE&amp;t=11s" aria-label="Watch the example at 11 seconds"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#circle-play"></use></svg><span>0:11</span><i></i><span>0:53</span></a></div>
+        <h3>Where does the explanation start?</h3>
+        <p>In a <a href="#use-cases">gaming Short</a>, a question about the opening 53 seconds found the example at 0:11 and skipped a later ad. This video query uses a Gemini key.</p>
+        <button type="button" class="replay" data-copy="ask-youtube"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-youtube" hidden>Review the first 53 seconds of https://www.youtube.com/watch?v=H-6TIKu3fRE with ask_about_youtube_video. Find the first example of player freedom, give the time and exclude promotions.</p>
+      </div>
+      <div role="tabpanel" id="example-guides" aria-labelledby="tab-guides">
+        <div class="example-media"><img class="product" src="assets/examples/cms.jpg" width="1024" height="768" alt="Framer CMS in the editor" loading="lazy"></div>
+        <h3>Can I turn a walkthrough into a guide?</h3>
+        <p>Pair each screen change in a Framer tutorial with the words spoken there. Your agent can turn the frames and captions into numbered steps.</p>
+        <button type="button" class="replay" data-copy="ask-guides"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-guides" hidden>Turn my CMS walkthrough into a guide. Pair each important screen change with a screenshot, its timestamp and the relevant caption. Flag any missing steps.</p>
+      </div>
+      <div role="tabpanel" id="example-sound" aria-labelledby="tab-sound">
+        <div class="example-media"><img class="spectrum" src="assets/examples/spectrum.png" alt="Spectrogram of the 15-second Wikipedia ad" loading="lazy"></div>
+        <h3>Does the cut land on a sound?</h3>
+        <p>The portrait appears at 7.083 seconds. Frame Lens found a sound onset at 7.100 seconds, less than one frame later.</p>
+        <button type="button" class="replay" data-copy="ask-sound"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy prompt</button>
+        <p id="ask-sound" hidden>Find the cuts and sound onsets. Pair each cut with the closest onset and tell me the gap in milliseconds. Include the spectrogram.</p>
+      </div>
     </div>
   </section>
   <section id="export" class="paper section">
@@ -361,6 +449,7 @@ args = ["-y", "framelens"]</code></pre><button class="copy-code" data-copy="cmd-
       <li><a href="https://www.npmjs.com/package/framelens">npm package</a></li>
       <li><a href="https://github.com/Makkov-design/framelens/blob/main/CHANGELOG.md">Changelog</a></li>
       <li><a href="https://github.com/Makkov-design/framelens/blob/main/docs/DESIGN.md">How it works</a></li>
+      <li><a href="https://github.com/Makkov-design/framelens/blob/main/docs/assets/demo/CREDITS.md#site-examples">Media credits</a></li>
       <li><a href="llms.txt">llms.txt for agents</a></li>
     </ul>
   <p>Made by <a href="https://github.com/Makkov-design">Makkov</a> · MIT</p>

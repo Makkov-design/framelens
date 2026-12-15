@@ -58,13 +58,22 @@ FFmpeg also reads each frame's timestamp and downsamples the picture to 64 × 36
 The script groups those pixels in OKLab and keeps four swatches per frame.
 
 
-## Inspect the first cut on the site
+## Reproduce the site examples
 
-The split view uses the two frames adjacent to the first cut. Run this from the repository root to regenerate them.
+Lens Study powers the hero only. The scroll sequence and contact sheet have separate sources and clocks.
+See [media credits and licences](../../docs/assets/demo/CREDITS.md#site-examples).
 
-```sh
-ffmpeg -i docs/assets/demo.mp4 -vf "select='between(n,47,48)',scale=1120:-2" -fps_mode passthrough -c:v libwebp -quality 91 -start_number 47 -frames:v 2 docs/assets/frames/cut-%02d.webp
-```
+- **Blender.** The site excerpt starts at source frame 313 and ends just before 414. It runs at 24 fps.
+  For this rapid, low-contrast edit the default `style` pass returned one shot. Run `boundaries` on
+  `docs/assets/examples/blender.mp4` at `rate: 24` and `threshold: 0.18`. Its three change candidates
+  fall at 0.917, 1.708 and 3.000 seconds. Check the adjacent frames at each candidate before calling
+  them cuts. These checked boundaries at frames 22, 41 and 72 give lengths of 22, 19, 31 and 29 frames.
+  `shots.csv` uses exclusive ends rounded to milliseconds. The three panels show frames 40 and 41,
+  the four colours of frame 40, and a still from each shot. The colours come from `framePalettes[40]`
+  in the output of `node scripts/film/measure.mjs docs/assets/examples/blender.mp4`.
+- **Wikipedia 25.** The 15-second film has 360 frames at 24 fps. The sheet samples frames
+  12, 51, 86, 106, 131, 164, 170, 192, 217, 235, 269 and 341. On the original WebM, `style` locates
+  the first hard cut at frame 170 (7.083 seconds). The `audio` pass returns the spectrogram and an
+  onset at 7.100 seconds. Both times are relative to the original film.
 
-The CSS colours come from `framePalettes[48]`. The CSV contains the one-based shot number, start and exclusive
-end in seconds and frame count from each entry in `shots`. Frame numbers in the player start at zero.
+Frame numbers start at zero. All three media passes used Frame Lens 2.4.1.

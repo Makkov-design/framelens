@@ -66,13 +66,14 @@ Step forward once to see the first cut. Each colour chip copies a hex value from
 
 <a href="https://makkov-design.github.io/framelens/#film"><img src="https://makkov-design.github.io/framelens/assets/readme/loupe.webp" width="100%" alt="Lens Study player with a frame counter, shot number, colour samples and a thumbnail strip marked at three cuts."></a>
 
-[Choose a workflow](https://makkov-design.github.io/framelens/#goals). A contact sheet gives you an overview
-before you ask for every frame around one moment.
+[Choose a workflow](https://makkov-design.github.io/framelens/#goals) or [try a prompt](https://makkov-design.github.io/framelens/#examples).
+The contact sheet samples [Wikipedia 25](https://commons.wikimedia.org/wiki/File:Kin_Wikipedia_25_Anthem_15%22_16x9.webm)
+by the Wikimedia Foundation ([credits](docs/assets/demo/CREDITS.md#site-examples), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="https://makkov-design.github.io/framelens/assets/readme/contact-sheet.webp" alt="Twelve frames sampled across the four shots of Lens Study.">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/contact-sheet.webp" alt="Twelve frames from the Wikimedia Foundation’s Wikipedia 25 campaign.">
     </td>
     <td width="50%" valign="top">
       <img src="https://makkov-design.github.io/framelens/assets/readme/proof.webp" alt="Supported sources include video, audio, live websites, Lottie, dotLottie, Rive and Figma prototypes.">

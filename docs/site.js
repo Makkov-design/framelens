@@ -7,6 +7,7 @@
 
   for (const sw of document.querySelectorAll('[data-switch]')) {
     const tabs = [...sw.querySelectorAll('[role="tab"]')];
+    const vertical = sw.querySelector('[aria-orientation="vertical"]');
     const select = (tab, focus) => {
       for (const t of tabs) {
         const on = t === tab;
@@ -21,7 +22,8 @@
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => select(tab, false));
       tab.addEventListener('keydown', (e) => {
-        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        const step = e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown') ? 1
+          : e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp') ? -1 : 0;
         if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
         else if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
         else if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
@@ -36,7 +38,10 @@
       await navigator.clipboard.writeText(text);
       notice.textContent = source ? 'Copied' : `Copied ${text}`;
     } catch {
-      if (source) window.getSelection()?.selectAllChildren(source);
+      if (source) {
+        source.hidden = false;
+        window.getSelection()?.selectAllChildren(source);
+      }
       notice.textContent = source ? 'Use your device’s Copy command' : text;
     }
     notice.classList.add('show');
@@ -55,6 +60,25 @@
   const heading = byId('hero-h');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   if (fine.matches && !reduce.matches) {
+    // Only the surface stretches. Keep the link's hit area, text and arrow fixed.
+    const install = document.querySelector('.actions .primary');
+    const release = () => {
+      install.style.removeProperty('--pull');
+      install.style.removeProperty('--tilt');
+    };
+    install.addEventListener('pointermove', (e) => {
+      if (reduce.matches || e.pointerType === 'touch') return;
+      const r = install.getBoundingClientRect();
+      const x = 2 * (e.clientX - r.left) / r.width - 1;
+      const y = 2 * (e.clientY - r.top) / r.height - 1;
+      install.style.setProperty('--pull', `translate(${x * 9}px, ${y * 4}px) scale(${1.04 + Math.abs(x) * .06}, ${1.08 - Math.abs(x) * .09})`);
+      install.style.setProperty('--tilt', `${x * y * 2.4}deg`);
+    });
+    install.addEventListener('pointerleave', release);
+    install.addEventListener('pointercancel', release);
+    window.addEventListener('blur', release);
+    reduce.addEventListener('change', release);
+
     const finder = document.createElement('div');
     finder.className = 'finder';
     finder.hidden = true;
@@ -125,15 +149,6 @@
   repeated.setAttribute('aria-hidden', 'true');
   rail.append(repeated);
   rail.classList.add('rolling');
-  const toggle = document.querySelector('.toggle-rail');
-  const railAccess = () => { rail.tabIndex = reduce.matches ? 0 : -1; };
-  railAccess();
-  reduce.addEventListener('change', railAccess);
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    const paused = rail.classList.toggle('paused');
-    toggle.setAttribute('aria-label', paused ? 'Play client logos' : 'Pause client logos');
-  });
 
   // Reveal individual elements, never the sticky container or its ancestors.
   const curve = document.querySelector('.curve');
@@ -156,55 +171,74 @@
     }
   }, { rootMargin: '0px 0px -5%' });
   if (reveal) {
-    for (const el of document.querySelectorAll('.beats > div, .section h2, .section .lead, .split > .switch, .sheet img, .sources > *, .curve, .targets, .figures > div, article, .foot')) {
+    for (const el of document.querySelectorAll('.beats > div, .section h2, .section .lead, .split > .switch, .sheet button, .library [role="tab"], .sources > *, .curve, .targets, .figures > div, article, .foot')) {
       reveal.observe(el);
     }
   }
 
-  function editStory({ framePalettes, shots, cuts, timebase }, seek) {
+  // Samples from Wikipedia's campaign have their own timebase, independent of the hero.
+  const still = byId('still');
+  const samples = [...document.querySelectorAll('.sheet img')];
+  let selected = 0;
+  const inspect = (index) => {
+    selected = (index + samples.length) % samples.length;
+    const img = samples[selected];
+    const large = still.querySelector('img');
+    large.src = img.src;
+    large.alt = img.alt;
+    byId('still-title').textContent = `Frame ${img.dataset.frame} · ${(img.dataset.frame / 24).toFixed(2)}s`;
+  };
+  samples.forEach((img, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Inspect frame ${img.dataset.frame}, ${img.alt}`);
+    button.addEventListener('click', () => {
+      inspect(i);
+      still.showModal();
+    });
+    img.replaceWith(button);
+    button.append(img);
+  });
+  const [back, forward, close] = still.querySelectorAll('button');
+  back.addEventListener('click', () => inspect(selected - 1));
+  forward.addEventListener('click', () => inspect(selected + 1));
+  close.addEventListener('click', () => still.close());
+  still.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') inspect(selected - 1);
+    if (e.key === 'ArrowRight') inspect(selected + 1);
+  });
+
+  function editStory() {
     const edit = byId('edit');
-    // These comparison stills come from the first cut of Lens Study.
-    if (cuts[0]?.frame !== 48 || shots.length !== 4 || timebase.fps !== 24) return;
     const viewer = edit.querySelector('.viewer');
     const steps = [...edit.querySelectorAll('.beats > div')];
     const progress = edit.querySelectorAll('.progress i');
-    const cut = cuts[0].frame;
-    const colours = framePalettes[cut];
-    const samples = edit.querySelector('.samples');
-    const assembly = edit.querySelector('.assembly');
-    colours.forEach((hex, i) => {
-      const chip = document.createElement('span');
-      chip.textContent = hex;
-      chip.style.backgroundColor = hex;
-      chip.style.setProperty('--i', i);
-      samples.append(chip);
+    const drive = byId('drive');
+    const play = byId('inspect');
+    const stop = () => {
+      drive.pause();
+      viewer.classList.remove('screening');
+      play.querySelector('span').textContent = 'Play the sequence';
+    };
+    play.addEventListener('click', () => {
+      if (!drive.paused) return stop();
+      drive.currentTime = 0;
+      drive.play().catch(stop);
     });
-    for (const [i, shot] of shots.entries()) {
-      const item = document.createElement('figure');
-      const img = new Image();
-      // One thumbnail every eight frames in the hero strip.
-      const midpoint = Math.round((shot.start + shot.end) * timebase.fps / 16);
-      img.src = `assets/frames/${String(midpoint).padStart(2, '0')}.webp`;
-      img.alt = '';
-      img.style.setProperty('--i', i);
-      const label = document.createElement('figcaption');
-      label.textContent = `${shot.start}s – ${shot.end}s`;
-      item.append(img, label);
-      assembly.append(item);
-    }
+    drive.addEventListener('playing', () => {
+      viewer.classList.add('screening');
+      play.querySelector('span').textContent = 'Stop playback';
+    });
+    drive.addEventListener('ended', stop);
+    drive.addEventListener('error', () => { stop(); play.hidden = true; });
     byId('copy-palette').addEventListener('click', () => {
-      const css = colours.map((hex, i) => `  --shot-${i + 1}: ${hex};`).join('\n');
-      copy(`:root {\n${css}\n}`, samples);
+      const css = [...edit.querySelectorAll('.samples span')].map((chip, i) =>
+        `  --shot-${i + 1}: ${chip.textContent};`).join('\n');
+      const source = byId('palette-text');
+      source.textContent = `:root {\n${css}\n}`;
+      copy(source.textContent, source);
     });
-    const records = shots.map((s, i) => [i + 1, s.start, s.end, s.frames].join(','));
-    byId('shot-list').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(['shot,start_seconds,end_seconds,frames', ...records].join('\r\n'));
-    byId('inspect').addEventListener('click', () => {
-      seek(cut - 1);
-      byId('next').focus({ preventScroll: true });
-      film.scrollIntoView({ block: 'center' });
-    });
-    edit.hidden = false;
-    document.querySelector('.intro .textlink').href = '#edit';
+    if (!reveal) return;
     let scheduled = false;
     const update = () => {
       scheduled = false;
@@ -214,9 +248,12 @@
       const center = stacked ? (viewer.getBoundingClientRect().bottom + innerHeight) / 2 : innerHeight / 2;
       const bounds = steps.map((step) => step.getBoundingClientRect());
       const scene = Math.max(0, bounds.filter((r) => r.top <= center).length - 1);
-      const split = reduce.matches ? 50 : Math.min(68, Math.max(0, 100 * (bounds[0].bottom - center) / bounds[0].height));
-      if (viewer.dataset.scene !== String(scene)) viewer.dataset.scene = scene;
-      viewer.style.setProperty('--wipe', (scene ? 0 : split) + '%');
+      const split = reduce.matches ? 50 : Math.max(42, Math.min(100, 30 + 70 * (center - bounds[0].top) / bounds[0].height));
+      if (viewer.dataset.scene !== String(scene)) {
+        stop();
+        viewer.dataset.scene = scene;
+      }
+      viewer.style.setProperty('--wipe', (scene ? 100 : split) + '%');
       progress.forEach((bar, i) => bar.classList.toggle('active', i === scene));
     };
     const request = () => {
@@ -229,10 +266,15 @@
       if (entry.isIntersecting) {
         addEventListener('scroll', request, { passive: true });
         request();
-      } else removeEventListener('scroll', request);
+      } else {
+        stop();
+        removeEventListener('scroll', request);
+      }
     }).observe(edit);
     update();
   }
+
+  editStory();
 
   const film = byId('film');
   const deck = document.querySelector('.deck');
@@ -310,30 +352,6 @@
       // Seek inside the frame so timestamp rounding in the WebM cannot land on the previous frame.
       film.currentTime = (frame + 0.5) / fps;
     };
-    const expand = byId('expand');
-    if (document.fullscreenEnabled) {
-      expand.hidden = false;
-      expand.addEventListener('click', async () => {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await film.closest('.hero').requestFullscreen();
-      });
-      document.addEventListener('fullscreenchange', () => {
-        expand.setAttribute('aria-pressed', String(!!document.fullscreenElement));
-      });
-    }
-    for (const img of document.querySelectorAll('.sheet img')) {
-      const n = Number(img.dataset.frame);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('aria-label', `Inspect frame ${n}`);
-      button.addEventListener('click', () => {
-        seek(n);
-        scrub.focus({ preventScroll: true });
-        film.scrollIntoView({ block: 'center' });
-      });
-      img.replaceWith(button);
-      button.append(img);
-    }
     scrub.addEventListener('input', () => seek(Number(scrub.value)));
     byId('prev').addEventListener('click', () => seek(frame - 1));
     byId('next').addEventListener('click', () => seek(frame + 1));
@@ -385,7 +403,6 @@
       visible = entry.isIntersecting;
       update();
     }).observe(film);
-    editStory({ framePalettes, shots, cuts, timebase }, seek);
   };
 
   if (!reveal) return;

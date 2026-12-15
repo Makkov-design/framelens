@@ -34,7 +34,7 @@ const shots = [
 ];
 
 // Serve just the public site and the two templates. Video scrubbing needs byte ranges.
-const types = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", svg: "image/svg+xml", png: "image/png", webp: "image/webp", mp4: "video/mp4", webm: "video/webm" };
+const types = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", svg: "image/svg+xml", png: "image/png", webp: "image/webp", jpg: "image/jpeg", csv: "text/csv", mp4: "video/mp4", webm: "video/webm" };
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://127.0.0.1").pathname;
   const ext = path.split(".").at(-1);
@@ -107,8 +107,23 @@ try {
           if (/[\u2190-\u21ff\u27f0-\u27ff]/u.test(document.body.textContent)) {
             throw new Error("Use a Lucide SVG for UI arrows");
           }
-          const csv = decodeURIComponent(document.getElementById("shot-list").href);
-          if (!csv.endsWith("4,6,8,48") || document.getElementById("edit").hidden) throw new Error("Missing shot breakdown");
+          const csv = await (await fetch(document.getElementById("shot-list").href)).text();
+          if (!csv.trim().endsWith("4,3,4.208,29") || document.querySelectorAll(".assembly figure").length !== 4)
+            throw new Error("Missing Blender breakdown");
+          if (document.querySelector(".transport a, #expand, .toggle-rail")) throw new Error("Extra player controls");
+          if (document.querySelectorAll(".sheet button").length !== 12 || document.querySelectorAll(".library [role=tab]").length !== 8)
+            throw new Error("Missing samples or video examples");
+          for (const option of document.querySelectorAll(".library [role=tab]")) {
+            option.click();
+            const panel = document.getElementById(option.getAttribute("aria-controls"));
+            if (panel.hidden || !document.getElementById(panel.querySelector("[data-copy]").dataset.copy)?.textContent)
+              throw new Error("Example or prompt unavailable");
+          }
+          document.getElementById("tab-promo").click();
+          document.querySelector(".sheet button").click();
+          const still = document.getElementById("still");
+          if (!still.open || !still.querySelector("img").src.endsWith("wiki-12.webp")) throw new Error("Wrong sample");
+          still.close();
           for (const use of document.querySelectorAll("svg.icon use, svg.brand use")) {
             if (use.closest("svg").getClientRects().length && !use.getBBox().width) {
               throw new Error("Missing icon " + use.getAttribute("href"));
