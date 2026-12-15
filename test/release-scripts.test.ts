@@ -59,6 +59,20 @@ describe("scripts/check-listings.mjs", () => {
     expect(out.stdout).toContain('| Glama | old name "tubesight", behind: 2.1.0 |');
   });
 
+  it("uses the LobeHub header and ignores versions in embedded scripts and copies of the README", () => {
+    const lobe = "https://lobehub.com/mcp/makkov-design-framelens";
+    const out = run({
+      [NPM]: npm, [REG]: registry("2.2.0"),
+      [GLAMA]: '<title>Frame Lens</title><script>version="2.1.0"</script><div id="readme-md">framelens@2.2.0</div>',
+      [lobe]: "<span>Github</span><div>2.0.0</div> Makkov-design Overview framelens@2.2.0<script>2.1.0</script>",
+    });
+    expect(out.status).toBe(2);
+    expect(out.stdout).toContain("| Glama | no version shown |");
+    expect(out.stdout).toContain("| LobeHub | behind: 2.0.0 |");
+    const missing = run({ [NPM]: npm, [REG]: registry("2.2.0"), [lobe]: "Overview framelens@2.2.0" });
+    expect(missing.stdout).toContain("| LobeHub | no version shown |");
+  });
+
   it("reports a registry that is behind, and does not mistake 12.2.0 for 2.2.0", () => {
     const out = run({ [NPM]: npm, [REG]: registry("2.1.0"), [GLAMA]: "build 12.2.01" });
     expect(out.status).toBe(2);
