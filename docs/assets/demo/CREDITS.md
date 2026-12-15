@@ -1,18 +1,31 @@
 # Demo credits
 
-The demo (`docs/assets/demo.mp4`, `demo.webm`, `demo.gif`, `demo-poster.png`) is built only from real material.
-Its source is `scripts/demo/` (HyperFrames).
+## Lens Study
 
-## Picture
+Frame Lens's [current demo](../demo.mp4) is an original silent 3D animation of a fictional cinema lens.
+The [renderer and shaders](../../../scripts/film/) build the barrel, scales, iris and reflections.
+The engraved letters use local copies of Bahnschrift and Arial Bold. No font files are bundled.
+The smaller MP4, WebM, GIF, poster and [timeline thumbnails](../frames/) derive from the same film.
+
+Frame Lens 2.4.0 measured the 1600 × 900 MP4 at 24 fps. The player reads the cut positions, frame times
+and colour swatches from [reading.json](../reading.json).
+[Reproduce the measurements](../../../scripts/film/README.md#check-the-edit-against-the-rendered-mp4).
+
+## Earlier HyperFrames demo
+
+The [archived film](https://github.com/Makkov-design/framelens/blob/v2.4.0/docs/assets/demo.mp4) and its
+[production files](../../../scripts/demo/) use the following picture and sound sources.
+
+### Picture
 
 - Frames of the **Big Buck Bunny** trailer, (c) copyright Blender Foundation, www.bigbuckbunny.org,
-  licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The cut times, the move, its curve and
-  the palettes on screen are Frame Lens's own reading of that trailer (`docs/assets/bbb/reading.js`), and the
-  code is from the files Frame Lens exported from it.
+  licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The cut times and colours come from
+  [the trailer reading](https://github.com/Makkov-design/framelens/blob/v2.4.0/docs/assets/bbb/reading.js).
+  The easing and code examples come from [tracking the animated square](../../../scripts/demo/CHECK.md).
 - Fonts: Panchang and General Sans by the Indian Type Foundry (Fontshare, ITF Free Font License);
   JetBrains Mono (SIL Open Font License 1.1).
 
-## Sound (all real recordings, found on Openverse)
+### Sound recordings from Openverse
 
 - Music: "Plathe (Beatless Ambient Mix)" by POA, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
   Source: https://www.jamendo.com/track/596719
@@ -26,5 +39,4 @@ Its source is `scripts/demo/` (HyperFrames).
   Source: https://freesound.org/people/newagesoup/sounds/348239
 
 Single ticks, clicks and key taps were cut from these recordings and their levels adjusted
-(`scripts/demo/assets/sfx/tick-*.mp3`, `click-*.mp3`, `key-*.mp3`); nothing was generated.
-`docs/assets/demo-silent.mp4` is the same render without sound.
+(`scripts/demo/assets/sfx/tick-*.mp3`, `click-*.mp3`, `key-*.mp3`).

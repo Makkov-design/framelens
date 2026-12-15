@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://makkov-design.github.io/framelens/"><img src="https://makkov-design.github.io/framelens/assets/readme/banner.png" width="100%" alt="Frame Lens: video your agent can measure. A strip of Big Buck Bunny trailer frames with red cut marks and the reading: cut at 9.08 s, frame 227; 11 cuts, 10 fades and dissolves, 20 shots at 25 fps."></a>
+  <a href="https://makkov-design.github.io/framelens/"><img src="https://makkov-design.github.io/framelens/assets/readme/banner.png" width="100%" alt="Frame Lens. Video analysis for AI agents, illustrated with the cinema lens from Lens Study."></a>
 </p>
 
 <h1 align="center">Frame Lens</h1>
@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/v/framelens?color=2f9e44&label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/dm/framelens?color=2f9e44" alt="npm downloads"></a>
+  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/v/framelens?color=242430&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/framelens"><img src="https://img.shields.io/npm/dm/framelens?color=242430" alt="npm downloads"></a>
   <a href="https://github.com/Makkov-design/framelens/actions/workflows/ci.yml"><img src="https://github.com/Makkov-design/framelens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>
-  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-server-0b1f14" alt="MCP server"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-242430" alt="MIT licence"></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-server-242430" alt="MCP server"></a>
   <a href="https://github.com/Makkov-design/framelens/stargazers"><img src="https://img.shields.io/github/stars/Makkov-design/framelens?style=social" alt="GitHub stars"></a>
 </p>
 
@@ -34,26 +34,22 @@ It reads YouTube and hundreds of other sites, local files, live websites, Lottie
 Figma, and turns what it finds into starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie.
 
 <p align="center">
-  <a href="https://makkov-design.github.io/framelens/assets/demo.mp4"><img src="https://makkov-design.github.io/framelens/assets/demo.gif" width="100%" alt="The Frame Lens demo: the loupe reading the Big Buck Bunny trailer, a curve measured back from a render, a palette, and the export code"></a>
-  <br><sub>28 seconds, made in HyperFrames and then measured by Frame Lens itself. <a href="https://makkov-design.github.io/framelens/assets/demo.mp4">Watch with sound</a>.</sub>
+  <a href="https://makkov-design.github.io/framelens/#film"><img src="https://makkov-design.github.io/framelens/assets/demo.gif" width="100%" alt="Lens Study. A black cinema lens rotates, its iris opens and the engraved focus and aperture rings turn."></a>
+  <br><sub>Lens Study · 8 seconds · 24 fps · Silent · <a href="https://makkov-design.github.io/framelens/#film">Inspect frame by frame</a> · <a href="https://makkov-design.github.io/framelens/assets/demo.mp4">Watch the MP4</a></sub>
 </p>
 
 ## Why Frame Lens
 
-An agent that "watches" a video usually gets a handful of stills or the captions, and describes what it guesses:
-*"a quick, smooth move"*. That is not something you can build from.
+When a shot changes, you need to know which frame starts the next one. We rendered **Lens Study** in four shots
+and asked Frame Lens to find the edits in the MP4. It found all three at **frames 48, 96 and 144** (2, 4 and 6 s).
+[Check the measurements](https://makkov-design.github.io/framelens/assets/reading.json) against the
+[renderer and edit list](https://github.com/Makkov-design/framelens/tree/main/scripts/film).
 
-Frame Lens measures. We animated a square in HyperFrames with **`cubic-bezier(0.22, 1, 0.36, 1)`, 640 px in 18
-frames at 30 fps**, rendered it, and gave the video to Frame Lens. `track` measured
-**`cubic-bezier(0.231, 0.951, 0.384, 0.996)`**, starting at **10.600 s (0 frames off)**, never more than **0.18 px**
-from where the square really was on any frame, grade `exact`. A spring of stiffness 170 and damping 12 read back as
-**stiffness 170.01**. `export` then writes that curve into CSS, Remotion, HyperFrames, After Effects or Lottie, and
-`compare` checks your render against the reference. How the demo was measured:
-[scripts/demo/CHECK.md](scripts/demo/CHECK.md).
-
-On the 33-second Big Buck Bunny trailer it finds **11 cuts to the frame** (9.08 s, 11.20 s, 13.20 s, 13.88 s,
-15.00 s, 16.00 s, 16.60 s, 24.92 s, 26.00 s, 29.96 s, 31.04 s), **10 fades and dissolves** with their length (the
-opening dissolve runs 24 frames, 3.48–4.44 s), and 20 shots at 25 fps with a palette each.
+To test motion tracking separately, we moved a square **640 px in 18 frames at 30 fps** in HyperFrames using
+`cubic-bezier(0.22, 1, 0.36, 1)`. The curve fitted by `track`, `cubic-bezier(0.231, 0.951, 0.384, 0.996)`,
+put the square within **0.18 px** of its original position on every frame.
+[Replay both curves](https://makkov-design.github.io/framelens/#export) and try the export in CSS, Remotion,
+HyperFrames, After Effects or Lottie. Use `compare` to check your render against the reference.
 
 - **Measured, not described.** Cuts on their exact frame, every move with its duration and curve, an OKLab palette per
   shot, loudness, tempo and beats, transcripts with the time of every word.
@@ -65,27 +61,38 @@ opening dissolve runs 24 frames, 3.48–4.44 s), and 20 shots at 25 fps with a p
 
 ## See it work
 
-Real Frame Lens readings from the [website](https://makkov-design.github.io/framelens/): the
-[Big Buck Bunny](https://peach.blender.org) trailer and the demo film's own render.
+[Open the player](https://makkov-design.github.io/framelens/#film) and drag the timeline to frame 47.
+Step forward once to see the first cut. Each colour chip copies a hex value from the current frame.
+
+<a href="https://makkov-design.github.io/framelens/#film"><img src="https://makkov-design.github.io/framelens/assets/readme/loupe.webp" width="100%" alt="Lens Study player with a frame counter, shot number, colour samples and a thumbnail strip marked at three cuts."></a>
+
+[Choose a workflow](https://makkov-design.github.io/framelens/#goals). A contact sheet gives you an overview
+before you ask for every frame around one moment.
 
 <table>
   <tr>
-    <td width="44%" valign="top">
-      <img src="https://makkov-design.github.io/framelens/assets/readme/loupe.webp" alt="The loupe at 4.00 s, frame 100 of the trailer: shot 2 of 20, its palette, and the change: dissolve, 24 frames, 3.48 to 4.44 s; the ruler shows red cuts, pale fades and dissolves, green moves">
-      <p><b>The loupe.</b> Every mark on the ruler is a measurement: red cuts, pale fades and dissolves, green moves, a palette per shot.</p>
+    <td width="50%" valign="top">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/contact-sheet.webp" alt="Twelve frames sampled across the four shots of Lens Study.">
     </td>
-    <td width="56%" valign="top">
-      <img src="https://makkov-design.github.io/framelens/assets/readme/contact-sheet.webp" alt="A contact sheet of 32 trailer frames, one a second, with red marks where a cut falls">
-      <p><b>The first pass.</b> An overview of the whole piece, red where a cut falls (this sheet holds one frame a second; for a video this short the style plan takes one every 0.5 s). Dense frames come only after this, around the moments that matter.</p>
+    <td width="50%" valign="top">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/proof.webp" alt="Supported sources include video, audio, live websites, Lottie, dotLottie, Rive and Figma prototypes.">
     </td>
   </tr>
 </table>
 
-<img src="https://makkov-design.github.io/framelens/assets/readme/proof.webp" alt="Frame Lens read our curve back within 0.18 px: animated cubic-bezier(0.22, 1, 0.36, 1), 640 px in 18 frames at 30 fps; measured cubic-bezier(0.231, 0.951, 0.384, 0.996), start 10.600 s, 0 frames off, largest gap on any frame 0.18 px, grade exact">
+[Inspect the square test](https://makkov-design.github.io/framelens/#export). The dots show the measured
+positions. The fitted curve controls the timing in the exported code.
 
-<img src="https://makkov-design.github.io/framelens/assets/readme/export.webp" alt="The measured move in five renderers: dots where the square was on each frame on the fitted curve, next to the CSS export with cubic-bezier(0.2312, 0.9511, 0.3843, 0.9964)">
-
-<img src="https://makkov-design.github.io/framelens/assets/readme/readings.webp" alt="Table: the trailer read from pixels, 20 shots, 11 cuts, 10 fades and dissolves; a live website read from the browser, 328 animations, mostly 500 ms on cubic-bezier(0.16, 1, 0.3, 1); a Lottie file, our export read back from keyframes exactly; Rive files and Figma prototypes read from the file; YouTube and most video sites through a pinned yt-dlp">
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/export.webp" alt="The original and fitted movements above a chart of measured positions and the fitted curve.">
+    </td>
+    <td width="50%" valign="top">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/readings.webp" alt="The two easing curves and the CSS animation snippet. Other export tabs show Remotion, HyperFrames, After Effects and Lottie.">
+    </td>
+  </tr>
+</table>
 
 ## Real-world use cases
 
@@ -259,9 +266,14 @@ limits: [docs/ACCURACY.md](docs/ACCURACY.md).
 | Duration, worst error | 0.46 frame |
 | Spring stiffness and damping, mean error | 0.2 % or less |
 
-On a real render, the demo film, `track` read a `cubic-bezier(0.22, 1, 0.36, 1)` move back within 0.18 px on every
-frame with its start 0 frames off, and a spring's stiffness of 170 as 170.01 ([scripts/demo/CHECK.md](scripts/demo/CHECK.md)).
-These clips are clean synthetic renders; real footage adds motion blur, rotation, occlusion and camera moves, and
+The [square test on the site](https://makkov-design.github.io/framelens/#export) shows a maximum gap of 0.18 px.
+An [earlier HyperFrames test](scripts/demo/CHECK.md) also measured a spring with stiffness 170 as 170.01.
+
+In a separate [Frame Lens 2.1 reading of the Big Buck Bunny trailer](https://github.com/Makkov-design/framelens/blob/v2.4.0/docs/assets/bbb/reading.js),
+`style` reported 20 shots at 25 fps, 11 cuts and 10 fades and dissolves. The first dissolve lasted 24 frames
+(3.48–4.44 s). The cuts fell at 9.08, 11.20, 13.20, 13.88, 15.00, 16.00, 16.60, 24.92, 26.00, 29.96 and 31.04 s.
+
+Real footage can add motion blur, rotation, occlusion and camera moves.
 `track` reports its fit error and a quality grade (`exact`, `approximate`, `unreliable`) for every curve so you can
 judge it. Websites, Lottie, Rive and Figma need no estimate: their curves are read from the source.
 
@@ -571,9 +583,9 @@ checkout itself; point an MCP client at `dist/framelens.mjs` while developing.
 
 [MIT](LICENSE) © Makkov.
 
-Trailer frames on the website and in this README: *Big Buck Bunny*, © Blender Foundation,
-[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [peach.blender.org](https://peach.blender.org).
-Fonts on the website and banner: Panchang and General Sans from [Fontshare](https://www.fontshare.com), JetBrains Mono.
+[Lens Study and earlier demo credits](docs/assets/demo/CREDITS.md) cover the original 3D film and the archived
+trailer frames from [*Big Buck Bunny*](https://peach.blender.org), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+The website uses Panchang and General Sans from [Fontshare](https://www.fontshare.com) and JetBrains Mono.
 Frame Lens uses [ffmpeg](https://ffmpeg.org) and [yt-dlp](https://github.com/yt-dlp/yt-dlp), downloaded separately on
 your machine, and speaks the [Model Context Protocol](https://modelcontextprotocol.io). The one-file bundle includes
 code from the MCP TypeScript SDK, Zod and Google's Gen AI SDK (`@google/genai`, Apache-2.0) with their dependencies,

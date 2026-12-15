@@ -1,6 +1,6 @@
 # Frame Lens measuring its own demo
 
-The demo was rendered by HyperFrames 0.9.9 at 1920×1080, 30 fps (`renders/demo-master.mp4`, encoded to
+The [earlier demo](https://github.com/Makkov-design/framelens/blob/v2.4.0/docs/assets/demo.mp4) was rendered by HyperFrames 0.9.9 at 1920×1080, 30 fps (`renders/demo-master.mp4`, encoded to
 `docs/assets/demo.mp4`), then read back by Frame Lens from `main` (commit 909cf07, the bundled MCP server
 `dist/framelens.mjs`, which reports itself as 2.0.0 and already has `track`) with `track` on each move and `style`
 on the whole film. The measured moves are shown in the film itself (the proof scene's `CURVES` object in

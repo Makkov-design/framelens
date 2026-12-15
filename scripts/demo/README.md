@@ -1,6 +1,10 @@
 # Frame Lens demo (HyperFrames source)
 
-The 28.6-second demo in `docs/assets/demo.*`, built only from real material: frames of the Big Buck Bunny
+For the current Lens Study film, see [scripts/film](../film/). To rebuild this earlier demo, use
+[a checkout of v2.4.0](https://github.com/Makkov-design/framelens/tree/v2.4.0). The commands below
+write to the same filenames used by the current film.
+
+The 28.6-second demo in that release uses frames of the Big Buck Bunny
 trailer and Frame Lens's reading of its cuts and colours (`docs/assets/bbb/reading.js`), two moves with known
 curves that Frame Lens measures back from this very render (the `CURVES` object in `compositions/proof.html`) and
 the code it exported from them, the install command and the site. `SPEC.md` is the shot list with every time; `CHECK.md` is Frame Lens

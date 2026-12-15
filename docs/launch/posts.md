@@ -161,9 +161,9 @@ curve: a cubic-bezier you can paste into CSS or After Effects, or a spring (stif
 fit is off. It also finds every cut on the exact frame, the palette of each shot, and the beat grid of the music.
 For Lottie, Rive and Figma files it reads the keyframes directly instead of measuring.
 
-Example from the demo: a title move in the Big Buck Bunny trailer at 26.04 s measures as 23 frames on
-cubic-bezier(0.7, 0, 0.84, 0), and it writes that move out for After Effects (keyframe speed and influence),
-Lottie, CSS and Remotion.
+I cut an eight-second film of a cinema lens at 2, 4 and 6 seconds. Frame Lens found each edit on the right
+frame. You can step through the cuts on the site. For the easing test I moved a square 640 pixels over 18
+frames. The fitted curve put it within 0.18 pixels of the original position on every frame.
 
 It runs on your own computer, is free and open source, and is driven by an AI agent (Claude Code, Codex, Cursor)
 rather than a UI for now.
@@ -182,9 +182,9 @@ Each part fits 280 characters (X) and 300 (Bluesky). Attach `docs/assets/og.png`
 site's scrubbable demo to the first post.
 
 ```text
-1/ Ask an AI agent to rebuild an animation from a video and it describes it: "a quick, smooth slide".
+1/ Can an AI agent find the precise frame where a shot changes?
 
-Frame Lens makes it measure instead: 23 frames, cubic-bezier(0.7, 0, 0.84, 0).
+I made an eight-second film with three cuts. Frame Lens found all three at frames 48, 96 and 144. Step through them on the site.
 
 Free, local, MIT. https://makkov-design.github.io/framelens/
 ```

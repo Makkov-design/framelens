@@ -1,12 +1,12 @@
-// Renders the README banner and screenshots of the site's sections into docs/assets/readme/.
+// Render docs/assets/og.png, the README banner and five live screenshots into docs/assets/readme/.
 // One headless Chrome or Edge, one page visited in turn, killed after 60 s whatever happens.
 // Needs Node 22+ (global WebSocket) and ffmpeg on PATH for the WebP/PNG encoding.
 //   node scripts/site/readme-shots.mjs
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { createServer } from "node:http";
 
 const root = resolve(import.meta.dirname, "../..");
 const out = join(root, "docs/assets/readme");
@@ -24,15 +24,34 @@ const browser = browsers.find((b) => existsSync(b));
 if (!browser) throw new Error("No Chrome or Edge found; set FRAMELENS_BROWSER.");
 
 const shots = [
-  { page: "scripts/site/banner.html", selector: ".banner", name: "banner", scale: 1, pad: 0, format: "png" },
-  // `setup` runs in the page before the capture (here: scrub the loupe into the opening dissolve);
-  // `hide` hides elements for that capture only (the demo video, which the README shows as a GIF).
-  { page: "docs/index.html", selector: ".loupe", name: "loupe", scale: 1.5, pad: 24, format: "webp", setup: "const r = document.querySelector('[data-loupe-range]'); r.value = '4'; r.dispatchEvent(new Event('input'));" },
-  { page: "docs/index.html", selector: ".versus .container", name: "proof", scale: 1.5, pad: 32, format: "webp", hide: ".versus video.demo, .versus .versus__note" },
-  { page: "docs/index.html", selector: ".goals .sheet", name: "contact-sheet", scale: 2, pad: 16, format: "webp" },
-  { page: "docs/index.html", selector: ".sources .container", name: "readings", scale: 1.5, pad: 32, format: "webp" },
-  { page: "docs/index.html", selector: ".export .container", name: "export", scale: 1.5, pad: 32, format: "webp" },
+  { page: "/scripts/site/banner.html", selector: ".banner", name: "banner", scale: 1, pad: 0 },
+  { page: "/scripts/site/og.html", selector: ".og", name: "og", scale: 1, pad: 0 },
+  { selector: ".hero", name: "loupe", scale: 1.5, pad: 16 },
+  { selector: "#goals .contact", name: "contact-sheet", scale: 2, pad: 12 },
+  { selector: "#goals .sources", name: "proof", scale: 1.5, pad: 24 },
+  { selector: "#export .curve", name: "export", scale: 2, pad: 16 },
+  { selector: "#export .targets", name: "readings", scale: 2, pad: 16 },
 ];
+
+// Serve just the public site and the two templates. Video scrubbing needs byte ranges.
+const types = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", svg: "image/svg+xml", png: "image/png", webp: "image/webp", mp4: "video/mp4", webm: "video/webm" };
+const server = createServer((req, res) => {
+  const path = new URL(req.url, "http://127.0.0.1").pathname;
+  const ext = path.split(".").at(-1);
+  const file = join(root, path);
+  if (!Object.hasOwn(types, ext) || !/^\/(docs|scripts\/site)\/[\w/-]+\.\w+$/.test(path) || !existsSync(file)) return res.writeHead(404).end();
+  const data = readFileSync(file);
+  res.setHeader("Content-Type", types[ext]);
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
+  if (!range) return res.end(data);
+  const start = Number(range[1]);
+  const end = range[2] ? Math.min(Number(range[2]), data.length - 1) : data.length - 1;
+  if (start > end) return res.writeHead(416).end();
+  res.writeHead(206, { "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${data.length}`, "Content-Length": end - start + 1 });
+  res.end(data.subarray(start, end + 1));
+});
+await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+const origin = `http://127.0.0.1:${server.address().port}`;
 
 const profile = mkdtempSync(join(tmpdir(), "framelens-shots-"));
 const chrome = spawn(browser, [
@@ -61,40 +80,81 @@ const send = (method, params = {}) => new Promise((ok, fail) => {
   pending.set(n, (msg) => (msg.error ? fail(new Error(`${method}: ${msg.error.message}`)) : ok(msg.result)));
   ws.send(JSON.stringify({ id: n, method, params }));
 });
-const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+const evaluate = async (expression) => {
+  const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+  return result.value;
+};
 
 await send("Page.enable");
 await send("Runtime.enable");
+await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 let current = "";
 try {
   for (const shot of shots) {
+    const page = shot.page ?? "/docs/index.html";
     await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: shot.scale, mobile: false });
-    if (current !== shot.page) {
+    if (current !== page) {
       events.length = 0;
-      await send("Page.navigate", { url: pathToFileURL(join(root, shot.page)).href });
-      for (let i = 0; i < 100 && !events.some((e) => e.method === "Page.loadEventFired"); i++) await sleep(100);
-      await evaluate("document.fonts.ready.then(() => true)");
-      // Lazy images: load them all before measuring.
-      await evaluate("Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })).then(() => true)");
-      await sleep(800);
-      current = shot.page;
+      await send("Page.navigate", { url: origin + page });
+      for (let i = 0; i < 150 && !events.some((e) => e.method === "Page.loadEventFired"); i++) await sleep(100);
+      if (!shot.page) {
+        await evaluate(`(async () => {
+          document.querySelectorAll("section.section").forEach(s => s.classList.add("entered"));
+          const deck = document.querySelector(".deck");
+          const film = document.querySelector("#film");
+          for (let i = 0; deck.hidden && i < 100; i++) await new Promise(r => setTimeout(r, 50));
+          if (deck.hidden) throw new Error("Film or reading.json unavailable");
+          if (/[\u2190-\u21ff\u27f0-\u27ff]/u.test(document.body.textContent)) {
+            throw new Error("Use a Lucide SVG for UI arrows");
+          }
+          for (const use of document.querySelectorAll("svg.icon use")) {
+            if (use.closest("svg").getClientRects().length && !use.getBBox().width) {
+              throw new Error("Missing icon " + use.getAttribute("href"));
+            }
+          }
+          const scrub = document.querySelector("#scrub");
+          const seeked = new Promise(r => film.addEventListener("seeked", r, { once: true }));
+          scrub.value = "12";
+          scrub.dispatchEvent(new Event("input"));
+          await seeked;
+          if (!film.paused || +scrub.value !== 12) throw new Error("Frame 12 unavailable");
+        })()`);
+      }
+      await evaluate(`(async () => {
+        await document.fonts.ready;
+        if (!(await document.fonts.load('700 64px Panchang')).length) throw new Error("Panchang unavailable");
+        await Promise.all([...document.images].map(img => {
+          img.loading = 'eager';
+          return img.decode().catch(() => { throw new Error("Could not load " + img.src); });
+        }));
+      })()`);
+      await sleep(500);
+      current = page;
     }
-    await evaluate(`document.querySelectorAll("[data-shot-hidden]").forEach((e) => { e.hidden = false; e.removeAttribute("data-shot-hidden"); }); true`);
-    if (shot.setup) { await evaluate(`(() => { ${shot.setup} })(); true`); await sleep(400); }
-    if (shot.hide) await evaluate(`document.querySelectorAll(${JSON.stringify(shot.hide)}).forEach((e) => { e.hidden = true; e.setAttribute("data-shot-hidden", ""); }); true`);
-    const box = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(shot.selector)}).getBoundingClientRect(); const p = ${shot.pad}; const x = Math.max(0, r.left + scrollX - p); return { x, y: Math.max(0, r.top + scrollY - p), width: Math.min(r.width + 2 * p, document.documentElement.clientWidth - x), height: r.height + 2 * p }; })()`);
-    const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...box, scale: shot.scale } });
+    const box = await evaluate(`(() => {
+      const r = document.querySelector(${JSON.stringify(shot.selector)}).getBoundingClientRect();
+      if (!r.width || !r.height) throw new Error("Hidden section");
+      const x = Math.max(0, r.left - ${shot.pad});
+      const y = Math.max(0, r.top - ${shot.pad});
+      return { x, y, width: Math.min(r.right + ${shot.pad}, document.documentElement.clientWidth) - x, height: r.bottom + ${shot.pad} - y };
+    })()`);
+    const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...box, scale: 1 } });
     const raw = join(profile, `${shot.name}.png`);
     writeFileSync(raw, Buffer.from(data, "base64"));
-    const file = join(out, `${shot.name}.${shot.format}`);
-    const args = shot.format === "webp" ? ["-c:v", "libwebp", "-quality", "86", "-compression_level", "6"] : ["-pix_fmt", "rgb24", "-compression_level", "9"];
+    const file = shot.name === "og" ? join(root, "docs/assets/og.png") : join(out, `${shot.name}.${shot.page ? "png" : "webp"}`);
+    const args = shot.page ? ["-pix_fmt", "rgb24", "-compression_level", "9"] : ["-c:v", "libwebp", "-quality", "86", "-compression_level", "6"];
     execFileSync("ffmpeg", ["-v", "error", "-y", "-i", raw, ...args, file]);
-    console.log(`${shot.name}: ${Math.round(box.width)}×${Math.round(box.height)} → ${file}`);
+    const bytes = statSync(file).size;
+    if (shot.page && bytes >= 1_000_000) throw new Error(`${file} must fit in 1 MB`);
+    console.log(`${shot.name}: ${Math.round(box.width * shot.scale)}×${Math.round(box.height * shot.scale)} · ${bytes} bytes → ${file}`);
   }
 } finally {
   clearTimeout(killer);
   ws.close();
   chrome.kill();
+  server.close();
+  server.closeAllConnections();
   await sleep(500);
   rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 }
