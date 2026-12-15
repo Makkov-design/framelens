@@ -4,7 +4,7 @@
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateRawSync, deflateSync } from "node:zlib";
+import { deflateRawSync } from "node:zlib";
 import { build } from "esbuild";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,8 +39,10 @@ const manifest = JSON.parse(readFileSync(join(ext, "manifest.json"), "utf8"));
 manifest.version = version;
 writeFileSync(join(dist, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 for (const page of ["popup.html", "offscreen.html"]) copyFileSync(join(ext, "src", page), join(dist, page));
+// PNG sizes of the Frame Lens mark in .claude-plugin/icon.png.
+for (const icon of Object.values(manifest.icons)) copyFileSync(join(ext, "src", icon), join(dist, icon));
 
-// --- Icons: a lens ring drawn in code, so the repository holds no binary sources -------------------------------
+// --- The zip, for sharing the build or uploading it to a store later ---------------------------------------------
 const CRC = new Uint32Array(256).map((_, n) => {
   let c = n;
   for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
@@ -51,39 +53,6 @@ const crc32 = (buf) => {
   for (const b of buf) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 };
-function png(size) {
-  const rows = Buffer.alloc(size * (size * 4 + 1));
-  const c = (size - 1) / 2;
-  for (let y = 0; y < size; y++) {
-    rows[y * (size * 4 + 1)] = 0;
-    for (let x = 0; x < size; x++) {
-      const r = Math.hypot(x - c, y - c) / (size / 2);
-      const o = y * (size * 4 + 1) + 1 + x * 4;
-      // Dark rounded tile, a yellow ring and a small blue pupil.
-      const tile = Math.max(Math.abs(x - c), Math.abs(y - c)) / (size / 2) < 0.96;
-      const ring = r > 0.48 && r < 0.72;
-      const pupil = r < 0.24;
-      const [R, G, B] = ring ? [0xf2, 0xe9, 0x4e] : pupil ? [0x7a, 0xa7, 0xff] : [0x16, 0x17, 0x1d];
-      rows.set([R, G, B, tile ? 255 : 0], o);
-    }
-  }
-  const chunk = (type, data) => {
-    const out = Buffer.alloc(12 + data.length);
-    out.writeUInt32BE(data.length, 0);
-    out.write(type, 4, "ascii");
-    data.copy(out, 8);
-    out.writeUInt32BE(crc32(out.subarray(4, 8 + data.length)), 8 + data.length);
-    return out;
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr.set([8, 6, 0, 0, 0], 8);
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(rows, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
-}
-for (const size of [16, 32, 48, 128]) writeFileSync(join(dist, "icons", `${size}.png`), png(size));
-
-// --- The zip, for sharing the build or uploading it to a store later ---------------------------------------------
 function files(dir) {
   return readdirSync(dir).sort().flatMap((name) => {
     const path = join(dir, name);

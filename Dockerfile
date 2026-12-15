@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY src ./src
+COPY server.json ./
+COPY extension/src/icons/48.png ./extension/src/icons/
 COPY scripts/build.mjs ./scripts/
 RUN npm run bundle
 

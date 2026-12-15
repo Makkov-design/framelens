@@ -1,6 +1,6 @@
 {
   "name": "framelens",
-  "description": "Frame Lens: eyes and ears for any video or animation, for Claude Code.",
+  "description": "Frame Lens brings local video and animation analysis and optional YouTube research to Claude Code.",
   "owner": {
     "name": "Makkov",
     "url": "https://github.com/Makkov-design"
@@ -9,7 +9,7 @@
     {
       "name": "framelens",
       "source": "./",
-      "description": "Measured analysis of any video or animation (cuts, easing curves, palette, beats, transcripts), exact reading of websites, Lottie, Rive and Figma, and starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie.",
+      "description": "Frame Lens measures cuts, motion, colour and beats, transcribes speech and exports animation starter projects. Review YouTube collections with optional Gemini tools.",
       "category": "media",
       "homepage": "https://makkov-design.github.io/framelens/",
       "keywords": ["video", "motion-design", "animation", "easing", "transcript", "mcp"]

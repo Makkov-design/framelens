@@ -7,6 +7,7 @@ await build({
   entryPoints: ["src/index.ts"],
   outfile: "dist/framelens.mjs",
   bundle: true,
+  loader: { ".png": "dataurl" },
   platform: "node",
   format: "esm",
   target: "node20",

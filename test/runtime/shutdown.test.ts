@@ -18,6 +18,7 @@ beforeAll(async () => {
     entryPoints: ["src/index.ts"],
     outfile: bundle,
     bundle: true,
+    loader: { ".png": "dataurl" },
     platform: "node",
     format: "esm",
     target: "node20",

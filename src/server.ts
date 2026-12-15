@@ -1,6 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import icon from "../extension/src/icons/48.png?inline";
+import listing from "../server.json" with { type: "json" };
 import type { AnalyzeResult, Detail, VideoAnalyzer } from "./analyzer.js";
 import type { Engine } from "./engine.js";
 import { AnalyzerError, InvalidInputError } from "./errors.js";
@@ -115,7 +117,14 @@ interface VideoArgs {
 
 export function createServer({ analyzer, logger, engine, now = Date.now }: ServerDeps): McpServer {
   const server = new McpServer(
-    { name: "framelens", version: VERSION },
+    {
+      name: "framelens",
+      version: VERSION,
+      title: listing.title,
+      description: listing.description,
+      websiteUrl: listing.websiteUrl,
+      icons: [{ src: icon, mimeType: "image/png", sizes: ["48x48"] }],
+    },
     { instructions: SERVER_INSTRUCTIONS },
   );
   if (engine) {

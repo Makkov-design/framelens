@@ -2,7 +2,7 @@
   "name": "framelens",
   "version": "2.4.0",
   "mcpName": "io.github.Makkov-design/framelens",
-  "description": "Eyes and ears for AI agents: measured analysis of any video or animation (frames, cuts, easing, palette, beats, transcripts) and starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie. MCP server.",
+  "description": "Frame Lens is a local MCP server for measuring video cuts, motion, colour and beats, transcribing speech and reviewing YouTube collections with optional Gemini tools.",
   "type": "module",
   "bin": {
     "framelens": "dist/framelens.mjs"
@@ -46,7 +46,7 @@
   ],
   "author": "Makkov",
   "license": "MIT",
-  "homepage": "https://github.com/Makkov-design/framelens#readme",
+  "homepage": "https://makkov-design.github.io/framelens/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Makkov-design/framelens.git"
