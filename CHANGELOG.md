@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The weekly catalogue check ignores README examples on Glama and reads the version in the LobeHub listing header.
+
 ## 2.4.0 — 2026-12-15
 
 ### Added

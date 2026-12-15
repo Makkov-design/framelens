@@ -45,6 +45,14 @@ const cmp = (a, b) => {
 const isVersion = (v) => typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v);
 const hasVersion = (text, v) => new RegExp(`(^|[^0-9.])${v.replaceAll(".", "\\.")}([^0-9.]|$)`).test(text);
 
+// A README can pin a different version from the catalogue. Ignore scripts and markup, too.
+function listingText(label, html) {
+  const content = label === "Glama" ? html.split(/\bid=["']readme-md["']/i, 1)[0] : html;
+  const text = content.replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ");
+  if (label === "LobeHub") return text.match(/\bgithub\s+v?(\d+\.\d+\.\d+)\s+Makkov-design\b/i)?.[1] ?? "";
+  return text;
+}
+
 async function registryVersions() {
   const versions = JSON.parse(await read(REGISTRY))
     .servers.map((s) => s.server)
@@ -98,12 +106,14 @@ for (const [label, url] of PAGES) {
   const title = (body.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? "").toLowerCase();
   const oldName = OLD_NAMES.find((n) => title.includes(n));
   if (oldName) notes.push(`old name "${oldName}"`);
-  if (!hasVersion(body, latest)) {
-    const shown = older.filter((v) => hasVersion(body, v)).sort(cmp).at(-1);
+  const versionText = listingText(label, body);
+  const current = hasVersion(versionText, latest);
+  if (!current) {
+    const shown = older.filter((v) => hasVersion(versionText, v)).sort(cmp).at(-1);
     if (shown) notes.push(`behind: ${shown}`);
   }
   if (notes.length > 0) behind = true;
-  const state = notes.length > 0 ? notes.join(", ") : hasVersion(body, latest) ? "current" : "no version shown";
+  const state = notes.length > 0 ? notes.join(", ") : current ? "current" : "no version shown";
   rows.push([label, state, url]);
 }
 
