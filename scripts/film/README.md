@@ -56,3 +56,15 @@ Frame Lens 2.4.0 found all three at frames 48, 96 and 144 in the reference MP4.
 The shot boundaries and shot palettes come from `motion-spec.json`. For the player,
 FFmpeg also reads each frame's timestamp and downsamples the picture to 64 × 36.
 The script groups those pixels in OKLab and keeps four swatches per frame.
+
+
+## Inspect the first cut on the site
+
+The split view uses the two frames adjacent to the first cut. Run this from the repository root to regenerate them.
+
+```sh
+ffmpeg -i docs/assets/demo.mp4 -vf "select='between(n,47,48)',scale=1120:-2" -fps_mode passthrough -c:v libwebp -quality 91 -start_number 47 -frames:v 2 docs/assets/frames/cut-%02d.webp
+```
+
+The CSS colours come from `framePalettes[48]`. The CSV contains the one-based shot number, start and exclusive
+end in seconds and frame count from each entry in `shots`. Frame numbers in the player start at zero.

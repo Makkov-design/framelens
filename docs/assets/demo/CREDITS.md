@@ -11,6 +11,14 @@ Frame Lens 2.4.0 measured the 1600 × 900 MP4 at 24 fps. The player reads the cu
 and colour swatches from [reading.json](../reading.json).
 [Reproduce the measurements](../../../scripts/film/README.md#check-the-edit-against-the-rendered-mp4).
 
+## Client icons
+
+The compatibility list uses [Lobe Icons 1.107.0](https://github.com/lobehub/lobe-icons) under the
+[MIT licence](../clients.LICENSE.txt), the white [VS Code icon](https://code.visualstudio.com/brand)
+and the [Zed mark](https://zed.dev/brand) from [Simple Icons](https://github.com/simple-icons/simple-icons/tree/16.41.0)
+under CC0. Each name and trademark belongs to its owner. The list identifies clients that can start a local
+MCP server over stdio. It does not imply a partnership or a certification of every client version.
+
 ## Earlier HyperFrames demo
 
 The [archived film](https://github.com/Makkov-design/framelens/blob/v2.4.0/docs/assets/demo.mp4) and its

@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.4.1 — 2026-12-15
+
+### Added
+
+- Explore the reference film shot by shot. Inspect a cut, copy measured colours as CSS variables or download the shot list as CSV.
+- Browse compatible MCP clients and copy the Codex setup from the installation section.
 
 ### Changed
 
