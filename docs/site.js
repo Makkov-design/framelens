@@ -1,9 +1,10 @@
-// Frame Lens site: the loupe over the measured trailer, tab switchers and copy buttons.
-// Without JavaScript every panel shows in order and the loupe shows one measured moment.
+// The film retains its native controls until both the video and the measured reading are ready.
 (() => {
   'use strict';
+  const byId = (id) => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  document.documentElement.classList.add('js');
 
-  // Switchers: arrow keys move between tabs; panels stay visible when this script does not run.
   for (const sw of document.querySelectorAll('[data-switch]')) {
     const tabs = [...sw.querySelectorAll('[role="tab"]')];
     const select = (tab, focus) => {
@@ -16,6 +17,7 @@
       }
       if (focus) tab.focus();
     };
+    select(sw.querySelector('[aria-selected="true"]') ?? tabs[0], false);
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => select(tab, false));
       tab.addEventListener('keydown', (e) => {
@@ -27,106 +29,208 @@
     });
   }
 
-  // Copy buttons.
+  let noticeTimer;
+  const copy = async (text, source) => {
+    const notice = byId('notice');
+    try {
+      await navigator.clipboard.writeText(text);
+      notice.textContent = source ? 'Copied' : `Copied ${text}`;
+    } catch {
+      if (source) window.getSelection()?.selectAllChildren(source);
+      notice.textContent = source ? 'Use your device’s Copy command' : text;
+    }
+    notice.classList.add('show');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => notice.classList.remove('show'), 1800);
+  };
   for (const btn of document.querySelectorAll('[data-copy]')) {
-    const label = btn.textContent;
-    btn.addEventListener('click', async () => {
-      const text = document.getElementById(btn.dataset.copy)?.textContent?.trim() ?? '';
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = 'Copied';
-      } catch {
-        btn.textContent = 'Select and copy';
-      }
-      setTimeout(() => { btn.textContent = label; }, 1600);
+    btn.addEventListener('click', () => {
+      const snippet = btn.closest('.targets')?.querySelector('[role="tabpanel"]:not([hidden])');
+      const source = snippet ?? byId(btn.dataset.copy);
+      copy(source.textContent.trim(), source);
     });
   }
 
-  // The loupe: frames every 0.5 s, the ruler drawn from the measured reading.
-  const R = window.FL_READING;
-  const loupe = document.querySelector('[data-loupe]');
-  if (!R || !loupe) return;
-  const img = loupe.querySelector('[data-loupe-img]');
-  const range = loupe.querySelector('[data-loupe-range]');
-  const ruler = loupe.querySelector('[data-ruler]');
-  const play = loupe.querySelector('[data-loupe-play]');
-  const out = (k) => loupe.querySelector(`[data-r="${k}"]`);
-  const maxT = Number(range.max);
-  const span = R.duration;
-  const pct = (t) => `${(Math.max(0, Math.min(t, span)) / span) * 100}%`;
-  const frameFile = (t) => `assets/bbb/f${String(Math.round(t / R.step) + 1).padStart(2, '0')}.webp`;
-
-  const add = (cls, style, text) => {
-    const el = document.createElement('span');
-    el.className = cls;
-    Object.assign(el.style, style);
-    if (text) el.textContent = text;
-    ruler.append(el);
-    return el;
-  };
-  R.shots.forEach((s) => add('shot', { left: pct(s.start), width: `calc(${pct(s.end - s.start)} - 2px)`, background: s.palette[0] }));
-  (R.cuts ?? R.shots.slice(1).map((s) => s.start)).forEach((c) => add('cut', { left: pct(c) }));
-  (R.transitions ?? []).forEach((x) => add(`trans trans--${x.via ?? x.kind}`, { left: pct(x.start), width: pct(Math.max(0.2, x.end - x.start)) }));
-  R.events.forEach((e) => add('move', { left: pct(e.start), width: pct(Math.max(0.3, e.end - e.start)) }));
-  for (let t = 0; t <= maxT; t += 8) {
-    const tick = add('tick', { left: pct(t) }, `${t} s`);
-    if (t === 0) tick.style.transform = 'none';
-    if (t + 8 > maxT) tick.style.transform = 'translateX(-100%)';
-  }
-  const head = add('head', { left: pct(Number(range.value)) });
-
-  // Preload the frames so scrubbing does not flash.
-  for (let t = 0; t <= maxT; t += R.step) { const p = new Image(); p.src = frameFile(t); }
-
-  const show = (t) => {
-    img.src = frameFile(t);
-    img.alt = `Frame of the Big Buck Bunny trailer at ${t.toFixed(1)} seconds`;
-    head.style.left = pct(t);
-    const frame = Math.round(t * R.fps);
-    out('time').textContent = `${t.toFixed(2)} s, frame ${frame}`;
-    const i = R.shots.findIndex((s) => t >= s.start && t < s.end);
-    const shot = R.shots[i] ?? R.shots[R.shots.length - 1];
-    out('shot').textContent = `${(i < 0 ? R.shots.length - 1 : i) + 1} of ${R.shots.length}, ${(shot.end - shot.start).toFixed(2)} s`;
-    const near = (e) => (t < e.start ? e.start - t : t > e.end ? t - e.end : 0);
-    const trans = (R.transitions ?? []).find((x) => near(x) === 0);
-    const move = R.events.filter((e) => near(e) <= 0.25).sort((a, b) => near(a) - near(b))[0];
-    const kind = (x) => (x.kind === 'dip' ? `dip through ${x.via}` : x.kind === 'wipe' ? `wipe ${x.direction ?? ''}`.trim() : x.kind);
-    out('move').textContent = trans
-      ? `${kind(trans)}, ${trans.frames} frames, ${trans.start.toFixed(2)} to ${trans.end.toFixed(2)} s`
-      : move ? `move, ${move.easing}, ${move.frames} frames, ${move.curve}` : 'no move or transition here';
-    const pal = out('palette');
-    pal.classList.remove('num');
-    pal.replaceChildren(...shot.palette.map((hex) => {
-      const sw = document.createElement('span');
-      sw.className = 'sw';
-      sw.style.setProperty('--sw', hex);
-      sw.title = hex;
-      return sw;
-    }));
-  };
-  range.addEventListener('input', () => { stop(); show(Number(range.value)); });
-
-  // Play steps through at the real rate of the samples; it stops at the end, off-screen and under reduced motion.
-  let timer = 0;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const stop = () => {
-    clearInterval(timer);
-    timer = 0;
-    play.textContent = 'Play';
-    play.setAttribute('aria-pressed', 'false');
-  };
-  play.addEventListener('click', () => {
-    if (timer) return stop();
-    if (Number(range.value) >= maxT) range.value = '0';
-    play.textContent = 'Pause';
-    play.setAttribute('aria-pressed', 'true');
-    timer = setInterval(() => {
-      const next = Number(range.value) + R.step;
-      if (next > maxT || reduce.matches) return stop();
-      range.value = String(next);
-      show(next);
-    }, R.step * 1000);
+  const curve = document.querySelector('.curve');
+  byId('replay').addEventListener('click', () => {
+    curve.classList.remove('running');
+    void curve.offsetWidth;
+    curve.classList.add('running');
   });
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop(); }).observe(loupe);
-  show(Number(range.value));
+  const enter = (el) => {
+    if (el !== curve) el.classList.add('entered');
+    else if (!reduce.matches) curve.classList.add('running');
+  };
+  const reveal = 'IntersectionObserver' in window && new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      enter(entry.target);
+      reveal.unobserve(entry.target);
+    }
+  });
+  for (const el of document.querySelectorAll('section.section, .curve')) {
+    if (reveal) reveal.observe(el);
+    else enter(el);
+  }
+
+  const film = byId('film');
+  const deck = document.querySelector('.deck');
+  const fallback = () => {
+    deck.hidden = true;
+    film.controls = true;
+  };
+  film.addEventListener('error', fallback);
+
+  const setup = ({ timebase, frameTimes, framePalettes, cuts, shots }) => {
+    const { fps, duration, width, height } = timebase;
+    const play = byId('play');
+    const scrub = byId('scrub');
+    const timeline = document.querySelector('.timeline');
+    const strip = timeline.querySelector('.strip');
+    const scale = timeline.querySelector('.scale');
+    const last = frameTimes.length - 1;
+    const pad = (n) => String(n).padStart(2, '0');
+    const clock = (n) => [Math.floor(n / fps / 60), Math.floor(n / fps) % 60, n % fps].map(pad).join(':');
+    const percent = (seconds) => `${100 * seconds / duration}%`;
+    scrub.max = last;
+    byId('format').textContent = `${width} × ${height} · ${fps} fps`;
+    byId('end').textContent = `/ ${clock(last + 1)}`;
+    byId('cuts').textContent = `${cuts.length} cuts`;
+    for (let i = 0; i < 24; i++) {
+      const img = new Image();
+      img.src = `assets/frames/${pad(i)}.webp`;
+      img.alt = '';
+      strip.append(img);
+    }
+    for (const cut of cuts) {
+      const mark = document.createElement('i');
+      mark.className = 'cut';
+      mark.style.left = percent(cut.t);
+      strip.append(mark);
+    }
+    for (let t = 0; t <= duration; t++) {
+      const tick = document.createElement('span');
+      tick.style.left = percent(t);
+      tick.textContent = `${t}s`;
+      scale.append(tick);
+    }
+    const swatches = framePalettes[0].map(() => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.addEventListener('click', () => copy(btn.title));
+      byId('swatches').append(btn);
+      return btn;
+    });
+
+    let frame = -1;
+    const show = (n) => {
+      n = Math.min(last, Math.max(0, n));
+      if (frame === n) return;
+      frame = n;
+      scrub.value = n;
+      scrub.setAttribute('aria-valuetext', `Frame ${n}, ${clock(n)}`);
+      timeline.style.setProperty('--progress', n === last ? '100%' : percent(frameTimes[n]));
+      byId('time').textContent = clock(n);
+      byId('frame').textContent = `Frame ${String(n).padStart(3, '0')}`;
+      byId('shot').textContent = `Shot ${pad(1 + shots.findIndex((s) => frameTimes[n] < s.end))}`;
+      swatches.forEach((btn, i) => {
+        const hex = framePalettes[n][i];
+        btn.style.backgroundColor = hex;
+        btn.title = hex;
+        btn.setAttribute('aria-label', `Copy ${hex}`);
+      });
+    };
+
+    let resume = true;
+    const seek = (n) => {
+      resume = false;
+      film.pause();
+      show(n);
+      // Seek inside the frame so timestamp rounding in the WebM cannot land on the previous frame.
+      film.currentTime = (frame + 0.5) / fps;
+    };
+    const expand = byId('expand');
+    if (document.fullscreenEnabled) {
+      expand.hidden = false;
+      expand.addEventListener('click', async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await film.closest('.hero').requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        expand.setAttribute('aria-pressed', String(!!document.fullscreenElement));
+      });
+    }
+    for (const img of document.querySelectorAll('.sheet img')) {
+      const n = Number(img.dataset.frame);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', `Inspect frame ${n}`);
+      button.addEventListener('click', () => {
+        seek(n);
+        scrub.focus({ preventScroll: true });
+        film.scrollIntoView({ block: 'center' });
+      });
+      img.replaceWith(button);
+      button.append(img);
+    }
+    scrub.addEventListener('input', () => seek(Number(scrub.value)));
+    byId('prev').addEventListener('click', () => seek(frame - 1));
+    byId('next').addEventListener('click', () => seek(frame + 1));
+    deck.addEventListener('keydown', (e) => {
+      if (e.target === scrub || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      seek(frame + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+
+    const sync = () => {
+      play.classList.toggle('playing', !film.paused);
+      play.setAttribute('aria-label', film.paused ? 'Play film' : 'Pause film');
+    };
+    const start = () => film.play().catch(sync);
+    play.addEventListener('click', () => {
+      resume = film.paused;
+      if (resume) start();
+      else film.pause();
+    });
+    film.addEventListener('play', sync);
+    film.addEventListener('pause', sync);
+    if (film.requestVideoFrameCallback) {
+      const paint = (_, { mediaTime }) => {
+        if (!film.paused) show(Math.round(mediaTime * fps));
+        film.requestVideoFrameCallback(paint);
+      };
+      film.requestVideoFrameCallback(paint);
+    } else {
+      const paint = () => {
+        if (film.paused) return;
+        show(Math.floor(film.currentTime * fps));
+        requestAnimationFrame(paint);
+      };
+      film.addEventListener('play', paint);
+    }
+    show(Math.floor(film.currentTime * fps));
+    sync();
+    film.controls = false;
+    deck.hidden = false;
+    let visible = false;
+    const update = () => {
+      if (!visible || document.hidden || reduce.matches) film.pause();
+      else if (resume) start();
+    };
+    document.addEventListener('visibilitychange', update);
+    reduce.addEventListener('change', update);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(film);
+  };
+
+  if (!reveal) return;
+  fetch('assets/reading.json').then(async (response) => {
+    if (!response.ok) return fallback();
+    const reading = await response.json();
+    if (!film.readyState) await new Promise((resolve) => film.addEventListener('loadedmetadata', resolve, { once: true }));
+    if (!film.error) setup(reading);
+  }).catch(fallback);
 })();

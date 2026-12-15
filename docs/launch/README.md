@@ -34,9 +34,11 @@ Only numbers from [docs/ACCURACY.md](../ACCURACY.md) and the site. Check them ag
   damping within 0.2 % on average.
 - Limits stated in the benchmark: a sharp square without motion blur on a static background. Real footage reports
   its own fit error.
-- The site demo: the Big Buck Bunny trailer read as 20 shots, 11 cuts and 10 fades and dissolves at 25 fps; a move
-  at 26.04 s measured as 15 frames on `cubic-bezier(0.7, 0, 0.84, 0)` (`docs/assets/bbb/reading.js`); a live website read as 328 animations, mostly 500 ms on
-  `cubic-bezier(0.16, 1, 0.3, 1)`.
+- [Lens Study](../assets/demo.mp4) runs for 8 seconds at 24 fps. Frame Lens 2.4.0 found all three cuts at
+  frames 48, 96 and 144. Compare the [reading](../assets/reading.json) with the
+  [edit list](../../scripts/film/README.md#timing).
+- In the [separate motion test](https://makkov-design.github.io/framelens/#export), a square travelled 640 px
+  over 18 frames at 30 fps. The largest difference between the original and fitted positions was 0.18 px.
 - Free, local, MIT, zero runtime dependencies, Node 20; ffmpeg and yt-dlp are downloaded on first use (pinned,
   SHA-256-checked) when missing. Works in Claude Code, Codex, Cursor and any MCP
   client. Gemini tools are optional and need the user's own key.
