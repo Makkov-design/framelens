@@ -105,6 +105,14 @@ try {
           const film = document.querySelector("#film");
           for (let i = 0; deck.hidden && i < 100; i++) await new Promise(r => setTimeout(r, 50));
           if (deck.hidden) throw new Error("Film or reading.json unavailable");
+          if (/[\u2190-\u21ff\u27f0-\u27ff]/u.test(document.body.textContent)) {
+            throw new Error("Use a Lucide SVG for UI arrows");
+          }
+          for (const use of document.querySelectorAll("svg.icon use")) {
+            if (use.closest("svg").getClientRects().length && !use.getBBox().width) {
+              throw new Error("Missing icon " + use.getAttribute("href"));
+            }
+          }
           const scrub = document.querySelector("#scrub");
           const seeked = new Promise(r => film.addEventListener("seeked", r, { once: true }));
           scrub.value = "12";

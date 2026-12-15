@@ -56,6 +56,16 @@ TypeScript, ESM, Node 20+. The published package is one esbuild bundle, `dist/fr
 dependencies**: everything in `package.json` is a devDependency. Design and module layout:
 [docs/DESIGN.md](docs/DESIGN.md).
 
+### Site, interface and documentation review
+
+- Start with the title. Remove decorative overlines, small uppercase captions, section numbers and filler.
+  Use readable sentence case for necessary labels.
+- Use the local Lucide SVG sprite for UI arrows and controls. Check the rendered icons, HTML and CSS for
+  missing icons and text arrows before shipping. Keep accessible names on icon-only controls.
+- Use the shared spacing and radius scales. Use continuous corners with 100% smoothing where available.
+  On the web use `corner-shape: squircle` with a rounded fallback. Check desktop and mobile layouts.
+- Run `node scripts/site/readme-shots.mjs` after visual changes to check the page and refresh its images.
+
 ### Commands
 
 ```bash

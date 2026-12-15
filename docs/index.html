@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://makkov-design.github.io/framelens/assets/og.png">
 <meta property="og:image:alt" content="Frame Lens and a 3D cinema lens from the sample film.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#242430">
+<meta name="theme-color" content="#030405">
 <link rel="apple-touch-icon" href="assets/touch.png">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://api.fontshare.com">
@@ -37,42 +37,41 @@
       <a href="#goals">Workflows</a><a href="#export">Motion</a><a href="#accuracy">Accuracy</a><a href="#use-cases">Research</a>
     </nav>
     <a class="github" href="https://github.com/Makkov-design/framelens"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.82-.26.82-.56v-2.2c-3.34.72-4.04-1.42-4.04-1.42-.55-1.36-1.33-1.72-1.33-1.72-1.08-.74.09-.73.09-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.8 2.8 1.28 3.48.98.11-.76.42-1.28.76-1.58-2.66-.3-5.46-1.31-5.46-5.84 0-1.29.47-2.35 1.24-3.17-.12-.3-.54-1.51.12-3.14 0 0 1-.32 3.3 1.2a11.5 11.5 0 0 1 6 0c2.29-1.52 3.3-1.2 3.3-1.2.65 1.63.24 2.84.12 3.14a4.54 4.54 0 0 1 1.23 3.17c0 4.54-2.8 5.53-5.47 5.83.43.37.81 1.1.81 2.21v3.24c0 .31.22.67.83.56A11.8 11.8 0 0 0 12 .5Z"/></svg>GitHub</a>
-    <a class="btn small" href="#install">Get started <span aria-hidden="true">↘</span></a>
+    <a class="btn small" href="#install">Get started <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down-right"></use></svg></a>
   </div>
 </header>
 <main id="main">
   <section class="hero container" aria-labelledby="hero-h">
     <div class="stage">
       <div class="intro">
-        <p class="label kicker"><i></i> Video analysis for AI agents</p>
         <h1 id="hero-h"><span>Motion,</span> <span>measured<em>.</em></span></h1>
-        <p class="lead">Give your agent a video. Get cuts down to the frame, easing curves, colours and beats you can use in your own work.</p>
+        <p class="lead">Give your AI agent a video. Frame Lens runs locally over MCP to measure cuts, fit easing curves and extract colours and beats.</p>
         <div class="actions">
-          <a class="btn primary" href="#install">Install Frame Lens <span aria-hidden="true">↘</span></a>
-          <a class="textlink" href="#goals">See how it works <span aria-hidden="true">↓</span></a>
+          <a class="btn primary" href="#install">Install Frame Lens <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down-right"></use></svg></a>
+          <a class="textlink" href="#goals">How it works <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down"></use></svg></a>
         </div>
-        <p class="note">Free &amp; open source <b>·</b> Local MCP server <b>·</b> MIT</p>
       </div>
       <figure class="monitor" aria-label="Lens Study, an interactive product film">
         <video id="film" width="1600" height="900" playsinline muted loop preload="metadata" poster="assets/demo-poster.png" controls aria-label="Rotating cinema lens with changing light and aperture">
           <source src="assets/demo.mp4" type="video/mp4">
           <source src="assets/demo.webm" type="video/webm">
         </video>
-        <figcaption class="label"><span>Lens Study</span><span id="format"></span></figcaption>
+        <figcaption class="visually-hidden">Lens Study <span id="format"></span></figcaption>
         <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="label readout"><span id="shot">Shot 01</span><span id="frame"></span></div>
+        <div class="readout"><span id="shot">Shot 01</span><span id="frame"></span></div>
       </figure>
     </div>
     <div class="deck" hidden>
       <div class="transport">
-        <button id="play" class="round" type="button" aria-label="Play film"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path class="start" d="M6 3v18l15-9z"/><path class="stop" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
-        <div class="step"><button type="button" id="prev" aria-label="Previous frame"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 4h2v16H3zm17 0L7 12l13 8z"/></svg></button>
-        <button type="button" id="next" aria-label="Next frame"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M19 4h2v16h-2zM4 4l13 8-13 8z"/></svg></button></div>
+        <button id="play" class="round" type="button" aria-label="Play film"><svg class="icon start" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#play"></use></svg><svg class="icon stop" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#pause"></use></svg></button>
+        <div class="step"><button type="button" id="prev" aria-label="Previous frame"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#step-back"></use></svg></button>
+        <button type="button" id="next" aria-label="Next frame"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#step-forward"></use></svg></button></div>
         <div class="clock"><span id="time">00:00:00</span><span id="end"></span></div>
-        <span class="label count" id="cuts"></span>
-        <div class="palette"><span class="label">Palette</span><div id="swatches"></div></div>
-        <button id="expand" type="button" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
-        <a class="download" href="assets/demo.mp4" download aria-label="Download the sample film"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+        <span class="count" id="cuts"></span>
+        <div class="palette"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#swatch-book"></use></svg><div id="swatches"></div></div>
+        <button id="expand" type="button" aria-label="Full screen" aria-pressed="false" hidden><svg class="icon enter" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#maximize"></use></svg><svg class="icon leave" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#minimize"></use></svg></button>
+        <a class="download" href="assets/reading.json" download title="Download analysis JSON" aria-label="Download analysis JSON"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#file-json"></use></svg></a>
+        <a class="download" href="assets/demo.mp4" title="Download the sample film" download aria-label="Download the sample film"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#download"></use></svg></a>
       </div>
       <div class="timeline">
         <div class="scale" aria-hidden="true"></div>
@@ -80,13 +79,12 @@
         <span class="needle"></span>
         <input type="range" min="0" value="0" step="1" id="scrub" aria-label="Inspect the film frame by frame">
       </div>
-      <div class="below label"><span>Drag to inspect <span class="keys">or step with ← →</span></span><a href="assets/reading.json" download>Analysis JSON ↓</a></div>
+
     </div>
-    <div class="clients"><span class="label">Works with</span><strong>Claude Code</strong><strong>Codex</strong><strong>Cursor</strong><strong>VS Code</strong><span>+ any MCP client</span></div>
+    <div class="clients"><span>Works with</span><strong>Claude Code</strong><strong>Codex</strong><strong>Cursor</strong><strong>VS Code</strong><span>+ any MCP client</span></div>
   </section>
   <section id="goals" class="section container">
-    <p class="label index">01 / Workflows</p>
-    <h2 id="goals-h">Start with a question<em>.</em></h2>
+    <h2 id="goals-h">How it works<em>.</em></h2>
     <div class="split tasks">
       <div class="switch" data-switch>
         <div class="tabs" role="tablist" aria-label="Goals">
@@ -137,7 +135,7 @@
         </ol>
       </div>
       </div>
-      <figure class="contact"><div class="sheet" aria-label="Twelve sample frames from Lens Study"><img src="assets/frames/01.webp" data-frame="8" width="384" height="216" alt="" loading="lazy">
+      <figure class="contact"><div class="sheet"><img src="assets/frames/01.webp" data-frame="8" width="384" height="216" alt="" loading="lazy">
         <img src="assets/frames/03.webp" data-frame="24" width="384" height="216" alt="" loading="lazy">
         <img src="assets/frames/05.webp" data-frame="40" width="384" height="216" alt="" loading="lazy">
         <img src="assets/frames/07.webp" data-frame="56" width="384" height="216" alt="" loading="lazy">
@@ -148,18 +146,17 @@
         <img src="assets/frames/17.webp" data-frame="136" width="384" height="216" alt="" loading="lazy">
         <img src="assets/frames/19.webp" data-frame="152" width="384" height="216" alt="" loading="lazy">
         <img src="assets/frames/21.webp" data-frame="168" width="384" height="216" alt="" loading="lazy">
-        <img src="assets/frames/23.webp" data-frame="184" width="384" height="216" alt="" loading="lazy"></div><figcaption class="label">Lens Study <span>12 sample frames</span></figcaption></figure>
+        <img src="assets/frames/23.webp" data-frame="184" width="384" height="216" alt="" loading="lazy"></div><figcaption class="visually-hidden">Twelve frames sampled from Lens Study</figcaption></figure>
     </div>
     <div id="sources" class="sources">
       <h3 id="sources-h">What can it read?</h3>
-      <div><h4>Video &amp; audio</h4><p>Measure local files, GIFs, tab recordings and public links from YouTube and hundreds of other sites.</p></div>
-      <div><h4>Live websites</h4><p>Read the browser’s actual animation curves, timings, fonts and colours. Capture your own signed-in tab with the <a href="https://github.com/Makkov-design/framelens/tree/main/extension">extension</a>.</p></div>
-      <div><h4>Design files</h4><p>Read keyframes from Lottie, dotLottie and Rive files, or transitions from a Figma prototype.</p></div>
+      <div><h4><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#video"></use></svg>Video &amp; audio</h4><p>Measure local files, GIFs, tab recordings and public links from YouTube and hundreds of other sites.</p></div>
+      <div><h4><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#globe"></use></svg>Live websites</h4><p>Read the browser’s actual animation curves, timings, fonts and colours. Capture your own signed-in tab with the <a href="https://github.com/Makkov-design/framelens/tree/main/extension">extension</a>.</p></div>
+      <div><h4><svg class="icon" width="22" height="22" aria-hidden="true"><use href="assets/lucide.svg#layers"></use></svg>Design files</h4><p>Read keyframes from Lottie, dotLottie and Rive files, or transitions from a Figma prototype.</p></div>
     </div>
   </section>
   <section id="export" class="paper section">
     <div class="container">
-      <p class="label index">02 / Motion analysis</p>
       <h2 id="export-h">From pixels to code<em>.</em></h2>
       <p class="lead">We moved a square 640 pixels in 18 frames. Frame Lens tracked the render and fitted a curve. Its largest miss was <strong>0.18 px</strong>.</p>
       <div class="split motion">
@@ -168,7 +165,7 @@
             <div><span>Original</span><div><i></i></div></div><div><span>Fitted</span><div><i></i></div></div>
           </div>
           <svg viewBox="0 0 400 280" role="img" aria-labelledby="curve-t"><title id="curve-t">Measured positions of the square on each frame, on the fitted curve cubic-bezier(0.231, 0.951, 0.384, 0.996)</title><path class="axis" d="M20.0 260.0 H380.0 M20.0 260.0 V20.0"/><path class="handle" d="M20.0 260.0 L103.2 31.7 M380.0 20.0 L158.3 20.9"/><path class="path" d="M20.0 260.0 C103.2 31.7 158.3 20.9 380.0 20.0"/><circle class="dot" cx="20.0" cy="260.0" r="4"/><circle class="dot" cx="42.1" cy="203.1" r="4"/><circle class="dot" cx="64.3" cy="154.9" r="4"/><circle class="dot" cx="86.4" cy="116.6" r="4"/><circle class="dot" cx="108.5" cy="87.8" r="4"/><circle class="dot" cx="130.7" cy="66.9" r="4"/><circle class="dot" cx="152.8" cy="52.0" r="4"/><circle class="dot" cx="174.9" cy="41.5" r="4"/><circle class="dot" cx="197.0" cy="34.3" r="4"/><circle class="dot" cx="219.1" cy="29.3" r="4"/><circle class="dot" cx="241.2" cy="25.8" r="4"/><circle class="dot" cx="263.4" cy="23.5" r="4"/><circle class="dot" cx="285.5" cy="22.0" r="4"/><circle class="dot" cx="307.6" cy="21.1" r="4"/><circle class="dot" cx="329.8" cy="20.5" r="4"/><circle class="dot" cx="351.9" cy="20.2" r="4"/><circle class="dot" cx="374.0" cy="20.0" r="4"/><circle class="knob" cx="103.2" cy="31.7" r="5"/><circle class="knob" cx="158.3" cy="20.9" r="5"/></svg>
-          <button type="button" class="replay" id="replay">↻ &nbsp;Replay motion</button>
+          <button type="button" class="replay" id="replay"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#rotate-ccw"></use></svg>Replay motion</button>
           <figcaption>Each dot marks a measured position. The line shows the fit.</figcaption>
         </figure>
         <div class="targets">
@@ -209,33 +206,32 @@ tl.fromTo("#shot-15-title",
     "i": { "x": [0.3843], "y": [0.9964] } },
   { "t": 334, "s": [960, 540, 0] } ] }</code></pre>
           </div>
-          <button type="button" class="copy-code" data-copy="c-css">Copy snippet</button>
+          <button type="button" class="copy-code" data-copy="c-css"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy snippet</button>
           <p>Export a starter project with your own content. Render it, then use <code>compare</code> to check timing, cuts and colour against the reference.</p>
         </div>
       </div>
       <div id="accuracy">
-        <p class="label index">03 / Accuracy</p>
+
         <h3 id="accuracy-h">Synthetic clips at 24, 30 and 60 fps</h3>
         <dl class="figures">
           <div><dt>cuts found on the exact frame</dt><dd>33<em>/</em>33</dd></div>
           <div><dt>easing families identified correctly</dt><dd>36<em>/</em>36</dd></div>
           <div><dt>frame of mean error in motion start</dt><dd>1.00</dd></div>
         </dl>
-        <p>Blur, camera moves and occlusion can change the result. <a href="https://github.com/Makkov-design/framelens/blob/main/docs/ACCURACY.md">See the benchmark and limits ↗</a></p>
+        <p>Blur, camera moves and occlusion can change the result. <a href="https://github.com/Makkov-design/framelens/blob/main/docs/ACCURACY.md">See the benchmark and limits <svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#arrow-up-right"></use></svg></a></p>
       </div>
     </div>
   </section>
   <section id="use-cases" class="section container">
-    <p class="label index">04 / YouTube research</p>
-    <h2 id="cases-h">176 videos<em>.</em><br>Two closer looks<em>.</em></h2>
-    <p class="lead">We reviewed 140 Shorts and 36 longer videos. In both examples below, narrowing the time range changed the answer.</p>
+    <h2 id="cases-h">YouTube research<em>.</em></h2>
+    <p class="lead">We reviewed 140 Shorts and 36 longer videos. Here’s where narrowing the time range changed the answer.</p>
     <div class="cases__grid">
       <article>
         <a class="num" href="https://www.youtube.com/watch?v=H-6TIKu3fRE&amp;t=11s">Short · 0:00–0:53</a>
         <h3>Skip the promotion</h3>
         <p>The first answer described an ad near the end. Limiting the question to the opening 53 seconds revealed the speaker’s example of player freedom at 0:11.</p>
         <details>
-          <summary>Try the opening clip</summary>
+          <summary>Try the opening clip<svg class="icon closed" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#plus"></use></svg><svg class="icon opened" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#minus"></use></svg></summary>
           <pre class="code code--light" tabindex="0"><code id="cmd-short">{
   "youtube_url": "https://www.youtube.com/watch?v=H-6TIKu3fRE",
   "start": 0,
@@ -243,7 +239,7 @@ tl.fromTo("#shot-15-title",
   "question": "What does the speaker mean by freedom in an open world? Give the time and one example from the introduction. Exclude promotions. If the excerpt does not answer the question, say so.",
   "response_language": "English"
 }</code></pre>
-          <button class="btn btn--quiet btn--small" type="button" data-copy="cmd-short">Copy arguments</button>
+          <button class="btn btn--quiet btn--small" type="button" data-copy="cmd-short"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy arguments</button>
         </details>
       </article>
       <article>
@@ -251,7 +247,7 @@ tl.fromTo("#shot-15-title",
         <h3>Check the headline</h3>
         <p>The title says 378,000 sales. The guest says 389,400 at 32:45. A second audio track confirms what was said. The dates and platforms may differ.</p>
         <details>
-          <summary>Try the sales question</summary>
+          <summary>Try the sales question<svg class="icon closed" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#plus"></use></svg><svg class="icon opened" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#minus"></use></svg></summary>
           <pre class="code code--light" tabindex="0"><code id="cmd-interview">{
   "youtube_url": "https://www.youtube.com/watch?v=dRIYA785FdI",
   "start": "31:20",
@@ -259,7 +255,7 @@ tl.fromTo("#shot-15-title",
   "question": "For each sales figure the guest says, give the time from the beginning of the video, unit, period and any stated platform. Separate monthly figures from cumulative totals. Flag anything not stated. Do not infer platform coverage from the title.",
   "response_language": "English"
 }</code></pre>
-          <button class="btn btn--quiet btn--small" type="button" data-copy="cmd-interview">Copy arguments</button>
+          <button class="btn btn--quiet btn--small" type="button" data-copy="cmd-interview"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy arguments</button>
         </details>
       </article>
     </div>
@@ -267,7 +263,7 @@ tl.fromTo("#shot-15-title",
   </section>
   <section class="section install" id="install">
     <div class="container split">
-      <div><p class="label index">05 / Install</p><h2 id="install-h">Run it<br>locally<em>.</em></h2>
+      <div><h2 id="install-h">Install<br>Frame Lens<em>.</em></h2>
       <p class="lead">Use Node.js 20 or later. Frame Lens checks and downloads missing copies of ffmpeg and yt-dlp on first use.</p>
       <p>The local tools need no API key. YouTube research with Gemini requires your own key. For live sites use Node.js 22+ and Chrome or Edge.</p></div>
       <div class="switch" data-switch>
@@ -277,9 +273,9 @@ tl.fromTo("#shot-15-title",
           <button role="tab" id="i-mcp" aria-controls="how-mcp" aria-selected="false">MCP client</button>
           <button role="tab" id="i-local" aria-controls="how-local" aria-selected="false">Project</button>
         </div>
-        <div class="panel" role="tabpanel" tabindex="0" id="how-cli" aria-labelledby="i-cli"><pre><code id="cmd-cli">claude mcp add framelens -s user -- npx -y framelens</code></pre><button class="copy-code" data-copy="cmd-cli">Copy command</button><p>Adds the local server to Claude Code for all projects.</p></div>
+        <div class="panel" role="tabpanel" tabindex="0" id="how-cli" aria-labelledby="i-cli"><pre><code id="cmd-cli">claude mcp add framelens -s user -- npx -y framelens</code></pre><button class="copy-code" data-copy="cmd-cli"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy command</button><p>Adds the local server to Claude Code for all projects.</p></div>
         <div class="panel" role="tabpanel" tabindex="0" id="how-plugin" aria-labelledby="i-plugin"><pre><code id="cmd-plugin">/plugin marketplace add Makkov-design/framelens
-/plugin install framelens@framelens</code></pre><button class="copy-code" data-copy="cmd-plugin">Copy commands</button><p>Run each line separately in Claude Code to install the server and skill.</p></div>
+/plugin install framelens@framelens</code></pre><button class="copy-code" data-copy="cmd-plugin"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy commands</button><p>Run each line separately in Claude Code to install the server and skill.</p></div>
         <div class="panel" role="tabpanel" tabindex="0" id="how-mcp" aria-labelledby="i-mcp"><pre><code id="cmd-mcp">{
   "mcpServers": {
     "framelens": {
@@ -287,9 +283,9 @@ tl.fromTo("#shot-15-title",
       "args": ["-y", "framelens"]
     }
   }
-}</code></pre><button class="copy-code" data-copy="cmd-mcp">Copy JSON</button><p>Use this JSON with clients that read mcpServers, such as Cursor and Claude Desktop.</p></div>
-        <div class="panel" role="tabpanel" tabindex="0" id="how-local" aria-labelledby="i-local"><pre><code id="cmd-local">npx -y framelens init</code></pre><button class="copy-code" data-copy="cmd-local">Copy command</button><p>Run from the project root to pin the server and add the agent skill to this repository.</p></div>
-        <p>On Windows, run <code>npx</code> through <code>cmd /c</code>. <a href="https://github.com/Makkov-design/framelens#install-in-your-client">All client setups ↗</a></p>
+}</code></pre><button class="copy-code" data-copy="cmd-mcp"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy JSON</button><p>Use this JSON with clients that read mcpServers, such as Cursor and Claude Desktop.</p></div>
+        <div class="panel" role="tabpanel" tabindex="0" id="how-local" aria-labelledby="i-local"><pre><code id="cmd-local">npx -y framelens init</code></pre><button class="copy-code" data-copy="cmd-local"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy command</button><p>Run from the project root to pin the server and add the agent skill to this repository.</p></div>
+        <p>On Windows, run <code>npx</code> through <code>cmd /c</code>. <a href="https://github.com/Makkov-design/framelens#install-in-your-client">All client setups <svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#arrow-up-right"></use></svg></a></p>
       </div>
     </div>
   </section>
