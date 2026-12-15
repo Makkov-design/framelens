@@ -3,10 +3,10 @@
 For https://github.com/Makkov-design/framelens. Run the commands from any terminal where `gh` is signed in as
 `Makkov-design` (`gh auth status` shows the active account; `gh auth switch -u Makkov-design` changes it).
 
-## Description (282 of 350 characters)
+## Description (269 of 350 characters)
 
 ```text
-Eyes and ears for AI agents: a free, local MCP server that measures any video or animation (cuts, exact easing curves, palettes, beats, word-timed transcripts), reads websites, Lottie, Rive and Figma exactly, and exports to HyperFrames, Remotion, CSS, After Effects and Lottie. MIT.
+Frame Lens is a local MCP server for video and animation analysis. Measure cuts, fit easing curves, extract palettes, find beats and transcribe speech. Read motion from websites, Lottie, Rive and Figma, export starter projects or review YouTube collections with Gemini.
 ```
 
 ## Homepage
@@ -30,7 +30,7 @@ This replaces today's set; `gemini` drops out (the Gemini tools are optional, an
 Description and homepage:
 
 ```bash
-gh repo edit Makkov-design/framelens --description "Eyes and ears for AI agents: a free, local MCP server that measures any video or animation (cuts, exact easing curves, palettes, beats, word-timed transcripts), reads websites, Lottie, Rive and Figma exactly, and exports to HyperFrames, Remotion, CSS, After Effects and Lottie. MIT." --homepage "https://makkov-design.github.io/framelens/"
+gh repo edit Makkov-design/framelens --description "Frame Lens is a local MCP server for video and animation analysis. Measure cuts, fit easing curves, extract palettes, find beats and transcribe speech. Read motion from websites, Lottie, Rive and Figma, export starter projects or review YouTube collections with Gemini." --homepage "https://makkov-design.github.io/framelens/"
 ```
 
 Topics (replaces the whole list):
@@ -68,7 +68,7 @@ gh repo view Makkov-design/framelens --json description,homepageUrl,repositoryTo
 
 1. Open https://github.com/Makkov-design/framelens/settings (Settings tab of the repository).
 2. In "General", scroll to "Social preview" and click "Edit" > "Upload an image…".
-3. Choose `docs/assets/og.png` from the checkout (1200 × 630 px, 220 KB; GitHub accepts at least 640 × 320 and up to
+3. Choose `docs/assets/og.png` from the checkout (1200 × 630 px; GitHub accepts at least 640 × 320 and up to
    1 MB).
 4. To check it, paste the repository link into a new X or Slack message draft: the card shows the image (do not
    send it).

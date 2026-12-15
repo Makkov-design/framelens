@@ -1,12 +1,13 @@
 {
   "name": "framelens",
   "version": "2.4.0",
-  "description": "Frame Lens: eyes and ears for any video or animation. Measured transcripts, frames, cuts, easing, palette and beats, and starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie.",
+  "description": "Frame Lens measures cuts, motion, colour and beats, transcribes speech and exports animation starter projects. Review YouTube collections with optional Gemini tools.",
   "author": {
     "name": "Makkov",
     "url": "https://github.com/Makkov-design"
   },
-  "homepage": "https://github.com/Makkov-design/framelens",
+  "homepage": "https://makkov-design.github.io/framelens/",
+  "icon": "./.claude-plugin/icon.png",
   "repository": "https://github.com/Makkov-design/framelens",
   "license": "MIT",
   "keywords": [

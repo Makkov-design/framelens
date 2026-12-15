@@ -1,6 +1,6 @@
 # Frame Lens
 
-> Frame Lens is a free, local MCP server (npm `framelens`, MIT, no runtime dependencies) that gives AI agents eyes and ears for any video or animation. It measures cuts to the frame, shots, palettes, moves with their exact easing curves, beats and word-timed speech; reads animations exactly from live websites, Lottie, Rive and Figma; and writes starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie, plus a Hypit handoff. Every number carries an evidence label: measured, derived or inferred.
+> Frame Lens is a free, local MCP server (npm `framelens`, MIT, no runtime dependencies) that gives AI agents eyes and ears for any video or animation. It measures cuts to the frame, shots, palettes, motion with fitted easing curves, beats and word-timed speech; reads animations exactly from live websites, Lottie, Rive and Figma; and writes starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie, plus a Hypit handoff. With a Gemini key it can also review YouTube collections in a resumable queue. Every number carries an evidence label: measured, derived or inferred.
 
 ## Install
 

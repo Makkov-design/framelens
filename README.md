@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://makkov-design.github.io/framelens/"><img src="docs/assets/readme/banner.png" width="100%" alt="Frame Lens: video your agent can measure. A strip of Big Buck Bunny trailer frames with red cut marks and the reading: cut at 9.08 s, frame 227; 11 cuts, 10 fades and dissolves, 20 shots at 25 fps."></a>
+  <a href="https://makkov-design.github.io/framelens/"><img src="https://makkov-design.github.io/framelens/assets/readme/banner.png" width="100%" alt="Frame Lens: video your agent can measure. A strip of Big Buck Bunny trailer frames with red cut marks and the reading: cut at 9.08 s, frame 227; 11 cuts, 10 fades and dissolves, 20 shots at 25 fps."></a>
 </p>
 
 <h1 align="center">Frame Lens</h1>
 
 <p align="center">
   <b>Eyes and ears for AI agents.</b> Give your agent any video or animation and a goal in plain words.<br>
-  It gets back <b>measurements, not retellings</b>: cuts to the frame, exact easing curves, colour, beats and word-timed speech.
+  It measures cuts to the frame, fits easing curves and extracts colours, beats and word-timed speech.
 </p>
 
 <p align="center">
@@ -28,13 +28,14 @@
 </p>
 
 Frame Lens is a free [MCP](https://modelcontextprotocol.io) server for Claude Code, Codex, Cursor, Claude Desktop,
-VS Code, Windsurf and any other MCP client. It runs on your computer, needs no API key, and the npm package has no
-runtime dependencies. It reads YouTube and hundreds of other sites, local files, live websites, Lottie, Rive and
+VS Code, Windsurf and any other MCP client. Its local tools run without an API key. With your own Gemini key you can also
+[review YouTube collections](docs/batch.md) and resume a saved queue. The npm package has no runtime dependencies.
+It reads YouTube and hundreds of other sites, local files, live websites, Lottie, Rive and
 Figma, and turns what it finds into starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie.
 
 <p align="center">
-  <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" width="100%" alt="The Frame Lens demo: the loupe reading the Big Buck Bunny trailer, a curve measured back from a render, a palette, and the export code"></a>
-  <br><sub>28 seconds, made in HyperFrames and then measured by Frame Lens itself. <a href="docs/assets/demo.mp4">Watch with sound</a>.</sub>
+  <a href="https://makkov-design.github.io/framelens/assets/demo.mp4"><img src="https://makkov-design.github.io/framelens/assets/demo.gif" width="100%" alt="The Frame Lens demo: the loupe reading the Big Buck Bunny trailer, a curve measured back from a render, a palette, and the export code"></a>
+  <br><sub>28 seconds, made in HyperFrames and then measured by Frame Lens itself. <a href="https://makkov-design.github.io/framelens/assets/demo.mp4">Watch with sound</a>.</sub>
 </p>
 
 ## Why Frame Lens
@@ -70,21 +71,21 @@ Real Frame Lens readings from the [website](https://makkov-design.github.io/fram
 <table>
   <tr>
     <td width="44%" valign="top">
-      <img src="docs/assets/readme/loupe.webp" alt="The loupe at 4.00 s, frame 100 of the trailer: shot 2 of 20, its palette, and the change: dissolve, 24 frames, 3.48 to 4.44 s; the ruler shows red cuts, pale fades and dissolves, green moves">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/loupe.webp" alt="The loupe at 4.00 s, frame 100 of the trailer: shot 2 of 20, its palette, and the change: dissolve, 24 frames, 3.48 to 4.44 s; the ruler shows red cuts, pale fades and dissolves, green moves">
       <p><b>The loupe.</b> Every mark on the ruler is a measurement: red cuts, pale fades and dissolves, green moves, a palette per shot.</p>
     </td>
     <td width="56%" valign="top">
-      <img src="docs/assets/readme/contact-sheet.webp" alt="A contact sheet of 32 trailer frames, one a second, with red marks where a cut falls">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/contact-sheet.webp" alt="A contact sheet of 32 trailer frames, one a second, with red marks where a cut falls">
       <p><b>The first pass.</b> An overview of the whole piece, red where a cut falls (this sheet holds one frame a second; for a video this short the style plan takes one every 0.5 s). Dense frames come only after this, around the moments that matter.</p>
     </td>
   </tr>
 </table>
 
-<img src="docs/assets/readme/proof.webp" alt="Frame Lens read our curve back within 0.18 px: animated cubic-bezier(0.22, 1, 0.36, 1), 640 px in 18 frames at 30 fps; measured cubic-bezier(0.231, 0.951, 0.384, 0.996), start 10.600 s, 0 frames off, largest gap on any frame 0.18 px, grade exact">
+<img src="https://makkov-design.github.io/framelens/assets/readme/proof.webp" alt="Frame Lens read our curve back within 0.18 px: animated cubic-bezier(0.22, 1, 0.36, 1), 640 px in 18 frames at 30 fps; measured cubic-bezier(0.231, 0.951, 0.384, 0.996), start 10.600 s, 0 frames off, largest gap on any frame 0.18 px, grade exact">
 
-<img src="docs/assets/readme/export.webp" alt="The measured move in five renderers: dots where the square was on each frame on the fitted curve, next to the CSS export with cubic-bezier(0.2312, 0.9511, 0.3843, 0.9964)">
+<img src="https://makkov-design.github.io/framelens/assets/readme/export.webp" alt="The measured move in five renderers: dots where the square was on each frame on the fitted curve, next to the CSS export with cubic-bezier(0.2312, 0.9511, 0.3843, 0.9964)">
 
-<img src="docs/assets/readme/readings.webp" alt="Table: the trailer read from pixels, 20 shots, 11 cuts, 10 fades and dissolves; a live website read from the browser, 328 animations, mostly 500 ms on cubic-bezier(0.16, 1, 0.3, 1); a Lottie file, our export read back from keyframes exactly; Rive files and Figma prototypes read from the file; YouTube and most video sites through a pinned yt-dlp">
+<img src="https://makkov-design.github.io/framelens/assets/readme/readings.webp" alt="Table: the trailer read from pixels, 20 shots, 11 cuts, 10 fades and dissolves; a live website read from the browser, 328 animations, mostly 500 ms on cubic-bezier(0.16, 1, 0.3, 1); a Lottie file, our export read back from keyframes exactly; Rive files and Figma prototypes read from the file; YouTube and most video sites through a pinned yt-dlp">
 
 ## Real-world use cases
 

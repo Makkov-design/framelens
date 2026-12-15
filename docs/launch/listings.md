@@ -24,7 +24,7 @@ plugin, with `icon.png`), `skills/framelens/SKILL.md` (skills.sh).
   can be listed is 2.1.0. `release.yml` publishes to the registry only after npm serves the version.
 - `server.json` follows schema `2025-12-11`; it was checked with ajv against
   https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json and with the registry's own
-  `POST /v0.1/validate` (result `{"valid":true,"issues":[]}`). Description: 98 of 100 characters.
+  `POST /v0.1/validate` (result `{"valid":true,"issues":[]}`). Description: 97 of 100 characters.
 - A test (`test/regressions.test.ts`) fails if `server.json`'s name or versions drift from `package.json`, so the
   release bump has to move `package.json`, `src/version.ts`, `.claude-plugin/plugin.json` and both versions in
   `server.json` together.

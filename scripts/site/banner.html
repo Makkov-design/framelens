@@ -11,7 +11,7 @@
   body { margin: 0; background: var(--color-paper); }
   .banner { width: 1280px; height: 640px; box-sizing: border-box; padding: 56px 64px; background: var(--color-field); color: var(--color-field-ink); display: grid; grid-template-rows: auto auto 1fr auto; gap: 0; font-family: var(--font-body); }
   .top { display: flex; justify-content: space-between; align-items: center; font: 600 22px/1 var(--font-body); }
-  .mark { font: 700 28px/1 var(--font-display); }
+  .mark { display: flex; align-items: center; gap: 12px; font: 700 28px/1 var(--font-display); }
   .tag { font: 600 18px/1 var(--font-outlier); letter-spacing: 0.02em; }
   h1 { margin: 36px 0 0; font: 700 76px/1.02 var(--font-display); letter-spacing: -0.01em; max-width: 15ch; }
   .film { align-self: end; margin-top: 28px; background: var(--color-band); border-radius: 16px; padding: 12px 12px 14px; }
@@ -28,7 +28,7 @@
 </head>
 <body>
   <div class="banner">
-    <div class="top"><span class="mark">Frame Lens</span><span class="tag">MCP server · free · local</span></div>
+    <div class="top"><span class="mark"><img src="../../docs/assets/icon.svg" width="48" height="48" alt="">Frame Lens</span><span class="tag">MCP server · free · local</span></div>
     <h1>Video your agent can measure</h1>
     <div class="film">
       <div class="strip">

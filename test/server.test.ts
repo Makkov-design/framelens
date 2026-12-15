@@ -54,6 +54,13 @@ afterEach(async () => {
   client = undefined;
 });
 
+it("announces Frame Lens with the registry title, website and an offline PNG icon", async () => {
+  const c = await connect(new FakeAnalyzer());
+  const info = c.getServerVersion();
+  expect(info).toMatchObject({ name: "framelens", title: "Frame Lens", websiteUrl: "https://makkov-design.github.io/framelens/" });
+  expect(info?.icons?.[0]?.src).toMatch(/^data:image\/png;base64,iVBOR/);
+});
+
 describe("tool list", () => {
   it("exposes the five tools with schemas and read-only annotations", async () => {
     const c = await connect(new FakeAnalyzer());

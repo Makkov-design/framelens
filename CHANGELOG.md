@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- Send the product name, website and a built-in PNG icon to MCP clients when they connect.
+- Use the Frame Lens mark on the site, in previews and in the browser extension. Clarify local analysis and optional YouTube research in package and plugin listings.
+
 ### Fixed
 
 - The weekly catalogue check ignores README examples on Glama and reads the version in the LobeHub listing header.
