@@ -174,7 +174,7 @@ describe("third-party notices", () => {
   it("names every package whose code is bundled into dist, and ships with the npm package", async () => {
     // 2.1.0 bundled @google/genai (Apache-2.0) and others without their notices.
     const { build } = await import("esbuild");
-    const result = await build({ entryPoints: ["src/index.ts"], bundle: true, platform: "node", format: "esm", target: "node20", write: false, metafile: true, outfile: "out.mjs", logLevel: "silent" });
+    const result = await build({ entryPoints: ["src/index.ts"], bundle: true, loader: { ".png": "dataurl" }, platform: "node", format: "esm", target: "node20", write: false, metafile: true, outfile: "out.mjs", logLevel: "silent" });
     const bundled = new Set<string>();
     for (const [input, info] of Object.entries(Object.values(result.metafile.outputs)[0]!.inputs)) {
       const at = input.lastIndexOf("node_modules/");
