@@ -24,10 +24,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="site.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Frame Lens","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","url":"https://makkov-design.github.io/framelens/","codeRepository":"https://github.com/Makkov-design/framelens","softwareVersion":"2.4.0","logo":"https://makkov-design.github.io/framelens/assets/icon.svg","image":"https://makkov-design.github.io/framelens/assets/og.png","description":"Frame Lens is a local MCP server for measuring video cuts, motion, colour and beats, transcribing speech and reviewing YouTube collections with optional Gemini tools."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Frame Lens","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","url":"https://makkov-design.github.io/framelens/","codeRepository":"https://github.com/Makkov-design/framelens","softwareVersion":"2.4.1","logo":"https://makkov-design.github.io/framelens/assets/icon.svg","image":"https://makkov-design.github.io/framelens/assets/og.png","description":"Frame Lens is a local MCP server for measuring video cuts, motion, colour and beats, transcribing speech and reviewing YouTube collections with optional Gemini tools."}
 </script>
 </head>
 <body>
+<div class="aperture" aria-hidden="true"><img src="assets/mark.svg" width="88" height="88" alt=""></div>
+<script>
+  // The mark disappears on its own even if the player or the network never responds.
+  try {
+    if (!location.hash && !sessionStorage.getItem('frame-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('opening');
+      sessionStorage.setItem('frame-intro', 'seen');
+    }
+  } catch {}
+</script>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
@@ -44,7 +54,7 @@
   <section class="hero container" aria-labelledby="hero-h">
     <div class="stage">
       <div class="intro">
-        <h1 id="hero-h"><span>Motion,</span> <span>measured<em>.</em></span></h1>
+        <h1 id="hero-h" aria-label="Motion, measured."><span>Motion,</span> <span>measured<em>.</em></span></h1>
         <p class="lead">Give your AI agent a video. Frame Lens runs locally over MCP to measure cuts, fit easing curves and extract colours and beats.</p>
         <div class="actions">
           <a class="btn primary" href="#install">Install Frame Lens <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/lucide.svg#arrow-down-right"></use></svg></a>
@@ -81,18 +91,69 @@
       </div>
 
     </div>
-    <div class="clients"><span>Works with</span><strong>Claude Code</strong><strong>Codex</strong><strong>Cursor</strong><strong>VS Code</strong><span>+ any MCP client</span></div>
+    <div class="clients">
+      <div class="rail" tabindex="0" role="group" aria-label="MCP clients">
+        <ul>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#claudecode"></use></svg>Claude Code</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#codex"></use></svg>Codex</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#cursor"></use></svg>Cursor</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#githubcopilot"></use></svg>Copilot CLI</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#geminicli"></use></svg>Gemini CLI</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#cline"></use></svg>Cline</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#claude"></use></svg>Claude Desktop</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#zed"></use></svg>Zed</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#opencode"></use></svg>OpenCode</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#kiro"></use></svg>Kiro</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#lmstudio"></use></svg>LM Studio</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#goose"></use></svg>Goose</li>
+          <li><img class="brand" width="24" height="24" src="assets/vscode.svg" alt="">VS Code</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#antigravity"></use></svg>Antigravity CLI</li>
+          <li><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#devin"></use></svg>Devin Local</li>
+        </ul>
+      </div>
+      <button class="toggle-rail" type="button" aria-label="Pause client logos" hidden><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#pause"></use></svg><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#play"></use></svg></button>
+    </div>
+  </section>
+  <section id="edit" class="edit container" aria-label="Inside the edit of Lens Study" hidden>
+    <div class="viewer" aria-hidden="true">
+      <div class="screen">
+        <img src="assets/frames/cut-48.webp" width="1120" height="630" alt="" loading="lazy">
+        <img class="before" src="assets/frames/cut-47.webp" width="1120" height="630" alt="" loading="lazy">
+        <div class="seam"></div>
+        <div class="times"><span>00:01:23</span><span>00:02:00</span></div>
+        <div class="samples"></div>
+        <div class="assembly"></div>
+      </div>
+      <div class="progress"><i></i><i></i><i></i></div>
+    </div>
+    <div class="beats">
+      <div>
+        <h2>Find the cut<em>.</em></h2>
+        <p>At exactly two seconds, the lens fills the frame. Step from frame 47 to 48 to see the last frame of the wide shot and the first close-up.</p>
+        <button type="button" class="replay" id="inspect"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#step-forward"></use></svg>Inspect frame 47</button>
+      </div>
+      <div>
+        <h2>Lift the palette<em>.</em></h2>
+        <p>Four dominant colours from the first close-up. Copy them as CSS variables to start matching the shot in your own design.</p>
+        <button type="button" class="replay" id="copy-palette"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy CSS colours</button>
+      </div>
+      <div>
+        <h2>Keep the timing<em>.</em></h2>
+        <p>Each of the four shots lasts 48 frames. Download the start time, end time and frame count for each shot to plan your own edit.</p>
+        <a class="btn small" id="shot-list" download="lens-study.csv" href="assets/reading.json"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#download"></use></svg>Download shot list</a>
+      </div>
+    </div>
   </section>
   <section id="goals" class="section container">
     <h2 id="goals-h">How it works<em>.</em></h2>
     <div class="split tasks">
       <div class="switch" data-switch>
         <div class="tabs" role="tablist" aria-label="Goals">
-        <button role="tab" type="button" id="g-style" aria-controls="p-style" aria-selected="true">Style</button>
-        <button role="tab" type="button" id="g-learn" aria-controls="p-learn" aria-selected="false">Learn</button>
-        <button role="tab" type="button" id="g-listen" aria-controls="p-listen" aria-selected="false">Listen</button>
-        <button role="tab" type="button" id="g-find" aria-controls="p-find" aria-selected="false">Find</button>
-        <button role="tab" type="button" id="g-sound" aria-controls="p-sound" aria-selected="false">Sound</button>
+        <button role="tab" type="button" id="g-style" aria-controls="p-style" aria-selected="true"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#aperture"></use></svg>Style</button>
+        <button role="tab" type="button" id="g-learn" aria-controls="p-learn" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#book-open"></use></svg>Learn</button>
+        <button role="tab" type="button" id="g-listen" aria-controls="p-listen" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#headphones"></use></svg>Listen</button>
+        <button role="tab" type="button" id="g-find" aria-controls="p-find" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#search"></use></svg>Find</button>
+        <button role="tab" type="button" id="g-sound" aria-controls="p-sound" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#audio-lines"></use></svg>Sound</button>
       </div>
       <div class="panel" role="tabpanel" id="p-style" aria-labelledby="g-style">
         <p class="ask">“Use this as a reference for my product promo.”</p>
@@ -227,7 +288,7 @@ tl.fromTo("#shot-15-title",
     <p class="lead">We reviewed 140 Shorts and 36 longer videos. Here’s where narrowing the time range changed the answer.</p>
     <div class="cases__grid">
       <article>
-        <a class="num" href="https://www.youtube.com/watch?v=H-6TIKu3fRE&amp;t=11s">Short · 0:00–0:53</a>
+        <a class="num" href="https://www.youtube.com/watch?v=H-6TIKu3fRE&amp;t=11s"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#circle-play"></use></svg>Short · 0:00–0:53</a>
         <h3>Skip the promotion</h3>
         <p>The first answer described an ad near the end. Limiting the question to the opening 53 seconds revealed the speaker’s example of player freedom at 0:11.</p>
         <details>
@@ -243,7 +304,7 @@ tl.fromTo("#shot-15-title",
         </details>
       </article>
       <article>
-        <a class="num" href="https://www.youtube.com/watch?v=dRIYA785FdI&amp;t=1880s">Interview · 31:20–33:30</a>
+        <a class="num" href="https://www.youtube.com/watch?v=dRIYA785FdI&amp;t=1880s"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/lucide.svg#circle-play"></use></svg>Interview · 31:20–33:30</a>
         <h3>Check the headline</h3>
         <p>The title says 378,000 sales. The guest says 389,400 at 32:45. A second audio track confirms what was said. The dates and platforms may differ.</p>
         <details>
@@ -268,12 +329,16 @@ tl.fromTo("#shot-15-title",
       <p>The local tools need no API key. YouTube research with Gemini requires your own key. For live sites use Node.js 22+ and Chrome or Edge.</p></div>
       <div class="switch" data-switch>
         <div class="tabs" role="tablist" aria-label="Installation method">
-          <button role="tab" id="i-cli" aria-controls="how-cli" aria-selected="true">Claude Code</button>
-          <button role="tab" id="i-plugin" aria-controls="how-plugin" aria-selected="false">Plugin</button>
-          <button role="tab" id="i-mcp" aria-controls="how-mcp" aria-selected="false">MCP client</button>
-          <button role="tab" id="i-local" aria-controls="how-local" aria-selected="false">Project</button>
+          <button role="tab" id="i-cli" aria-controls="how-cli" aria-selected="true"><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#claude"></use></svg>Claude Code</button>
+          <button role="tab" id="i-codex" aria-controls="how-codex" aria-selected="false"><svg class="brand" width="22" height="22" aria-hidden="true"><use href="assets/clients.svg#codex"></use></svg>Codex</button>
+          <button role="tab" id="i-plugin" aria-controls="how-plugin" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#blocks"></use></svg>Plugin</button>
+          <button role="tab" id="i-mcp" aria-controls="how-mcp" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#plug"></use></svg>MCP client</button>
+          <button role="tab" id="i-local" aria-controls="how-local" aria-selected="false"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#folder-git-2"></use></svg>Project</button>
         </div>
         <div class="panel" role="tabpanel" tabindex="0" id="how-cli" aria-labelledby="i-cli"><pre><code id="cmd-cli">claude mcp add framelens -s user -- npx -y framelens</code></pre><button class="copy-code" data-copy="cmd-cli"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy command</button><p>Adds the local server to Claude Code for all projects.</p></div>
+        <div class="panel" role="tabpanel" tabindex="0" id="how-codex" aria-labelledby="i-codex"><pre><code id="cmd-codex">[mcp_servers.framelens]
+command = "npx"
+args = ["-y", "framelens"]</code></pre><button class="copy-code" data-copy="cmd-codex"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy TOML</button><p>Add this to <code>~/.codex/config.toml</code> and start a new session.</p></div>
         <div class="panel" role="tabpanel" tabindex="0" id="how-plugin" aria-labelledby="i-plugin"><pre><code id="cmd-plugin">/plugin marketplace add Makkov-design/framelens
 /plugin install framelens@framelens</code></pre><button class="copy-code" data-copy="cmd-plugin"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/lucide.svg#copy"></use></svg>Copy commands</button><p>Run each line separately in Claude Code to install the server and skill.</p></div>
         <div class="panel" role="tabpanel" tabindex="0" id="how-mcp" aria-labelledby="i-mcp"><pre><code id="cmd-mcp">{

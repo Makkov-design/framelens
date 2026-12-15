@@ -1,6 +1,6 @@
 {
   "name": "framelens",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Frame Lens measures cuts, motion, colour and beats, transcribes speech and exports animation starter projects. Review YouTube collections with optional Gemini tools.",
   "author": {
     "name": "Makkov",

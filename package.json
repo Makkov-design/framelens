@@ -1,6 +1,6 @@
 {
   "name": "framelens",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "mcpName": "io.github.Makkov-design/framelens",
   "description": "Frame Lens is a local MCP server for measuring video cuts, motion, colour and beats, transcribing speech and reviewing YouTube collections with optional Gemini tools.",
   "type": "module",

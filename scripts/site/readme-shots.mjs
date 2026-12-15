@@ -100,7 +100,6 @@ try {
       for (let i = 0; i < 150 && !events.some((e) => e.method === "Page.loadEventFired"); i++) await sleep(100);
       if (!shot.page) {
         await evaluate(`(async () => {
-          document.querySelectorAll("section.section").forEach(s => s.classList.add("entered"));
           const deck = document.querySelector(".deck");
           const film = document.querySelector("#film");
           for (let i = 0; deck.hidden && i < 100; i++) await new Promise(r => setTimeout(r, 50));
@@ -108,7 +107,9 @@ try {
           if (/[\u2190-\u21ff\u27f0-\u27ff]/u.test(document.body.textContent)) {
             throw new Error("Use a Lucide SVG for UI arrows");
           }
-          for (const use of document.querySelectorAll("svg.icon use")) {
+          const csv = decodeURIComponent(document.getElementById("shot-list").href);
+          if (!csv.endsWith("4,6,8,48") || document.getElementById("edit").hidden) throw new Error("Missing shot breakdown");
+          for (const use of document.querySelectorAll("svg.icon use, svg.brand use")) {
             if (use.closest("svg").getClientRects().length && !use.getBBox().width) {
               throw new Error("Missing icon " + use.getAttribute("href"));
             }
