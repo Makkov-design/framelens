@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.4.0 — 2026-12-15
+
+### Added
+
+- Plan a YouTube review from public channel uploads or up to 500 links with `youtube_research`. Use chapters or
+  timed intervals to split long videos of known duration.
+- Resume a saved queue with a request limit, adaptive pacing on quota errors and explicit retries for uncertain calls.
+- Export timestamped findings and token usage to JSON and Markdown. Check a disputed claim in a short clip.
+- A case study of 140 Shorts and 36 longer videos, with two reproducible follow-up questions.
+
+### Fixed
+
+- Updated the locked versions of ws and cross-spawn to address dependency audit findings.
+
 ## 2.3.1 — 2026-11-30
 
 A fix release: measurement and correctness bugs that a re-test of 2.3.0 with known-answer clips reproduced. No new

@@ -83,7 +83,7 @@ code { font-size: 0.92em; }
 
 /* Versus */
 .versus { padding-block: var(--section-gap-s); }
-.versus h2, .goals h2, .sources h2, .export h2, .accuracy h2, .install h2 { font-size: var(--text-section); line-height: 1.08; letter-spacing: var(--tracking-display); font-weight: 700; max-width: 22ch; }
+.versus h2, .goals h2, .sources h2, .export h2, .accuracy h2, .cases h2, .install h2 { font-size: var(--text-section); line-height: 1.08; letter-spacing: var(--tracking-display); font-weight: 700; max-width: 22ch; }
 .versus__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); margin-top: var(--space-2xl); align-items: start; }
 .versus__label { font-size: var(--text-sm); color: var(--color-muted); }
 .versus__quote { text-wrap: balance; margin-top: var(--space-sm); font: 700 var(--text-2xl)/1.2 var(--font-display); color: var(--color-muted); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--color-accent); }
@@ -161,6 +161,17 @@ code { font-size: 0.92em; }
 .figures dd { margin: 0; font: 700 clamp(3rem, 5vw + 1rem, 6rem)/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .figures dt { font-size: var(--text-lg); font-weight: 600; max-width: 28ch; }
 .accuracy__note { margin-top: var(--space-xl); max-width: 62ch; }
+
+/* Use cases */
+.cases { padding-block: var(--section-gap-s); }
+.cases__intro { margin-top: var(--space-lg); max-width: 64ch; font-size: var(--text-lead); }
+.cases__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-xl); margin-top: var(--space-xl); }
+.cases article { border-top: 2px solid currentColor; padding-top: var(--space-lg); min-width: 0; }
+.cases h3 { margin-block: var(--space-md); font-size: var(--text-title); line-height: 1.25; }
+.cases summary { cursor: pointer; font-weight: 600; padding-block: var(--space-sm); margin-top: var(--space-xs); }
+.cases summary:hover { text-decoration: underline; }
+.cases .code { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: var(--space-md); }
+.cases__note { max-width: 68ch; margin-top: var(--space-xl); color: var(--color-ink-2); overflow-wrap: anywhere; }
 
 /* Install */
 .install { padding-block: var(--section-gap-s); }

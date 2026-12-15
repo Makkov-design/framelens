@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="site.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Frame Lens","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","url":"https://makkov-design.github.io/framelens/","codeRepository":"https://github.com/Makkov-design/framelens","softwareVersion":"2.3.1","description":"An MCP server that measures cuts, easing, colour and beats in any video or animation for AI agents."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Frame Lens","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","url":"https://makkov-design.github.io/framelens/","codeRepository":"https://github.com/Makkov-design/framelens","softwareVersion":"2.4.0","description":"An MCP server that measures cuts, easing, colour and beats in any video or animation for AI agents."}
 </script>
 </head>
 <body>
@@ -37,6 +37,7 @@
         <li><a href="#sources">Sources</a></li>
         <li><a href="#export">Export</a></li>
         <li><a href="#accuracy">Accuracy</a></li>
+        <li><a href="#use-cases">Use cases</a></li>
         <li><a href="#install">Install</a></li>
       </ul>
     </nav>
@@ -275,6 +276,48 @@ tl.fromTo("#shot-15-title",
       <div><dd class="num">1.00</dd><dt>frame, the mean error on where a move starts</dt></div>
     </dl>
     <p class="accuracy__note">Synthetic clips with known cuts and curves. <a href="https://github.com/Makkov-design/framelens/blob/main/docs/ACCURACY.md">Read the benchmark</a>.</p>
+  </div>
+</section>
+
+<section class="cases well" id="use-cases" aria-labelledby="cases-h">
+  <div class="container">
+    <h2 id="cases-h">Two questions from a review of 176 videos</h2>
+    <p class="cases__intro">We asked Frame Lens about 140 Shorts and 36 interviews and other long videos. In both of these cases, narrowing the time range changed the answer.</p>
+    <div class="cases__grid">
+      <article>
+        <a class="num" href="https://www.youtube.com/watch?v=H-6TIKu3fRE&amp;t=11s">Short · 0:00–0:53</a>
+        <h3>Skip the promotion</h3>
+        <p>The first answer described an ad near the end. Limiting the question to the opening 53 seconds revealed the speaker’s example of player freedom at 0:11.</p>
+        <details>
+          <summary>Try the opening clip</summary>
+          <pre class="code code--light" tabindex="0"><code id="cmd-short">{
+  "youtube_url": "https://www.youtube.com/watch?v=H-6TIKu3fRE",
+  "start": 0,
+  "end": 53,
+  "question": "What does the speaker mean by freedom in an open world? Give the time and one example from the introduction. Exclude promotions. If the excerpt does not answer the question, say so.",
+  "response_language": "English"
+}</code></pre>
+          <button class="btn btn--quiet btn--small" type="button" data-copy="cmd-short">Copy arguments</button>
+        </details>
+      </article>
+      <article>
+        <a class="num" href="https://www.youtube.com/watch?v=dRIYA785FdI&amp;t=1880s">Interview · 31:20–33:30</a>
+        <h3>Check the headline</h3>
+        <p>The title says 378,000 sales. The guest says 389,400 at 32:45. A second audio track confirms what was said. The dates and platforms may differ.</p>
+        <details>
+          <summary>Try the sales question</summary>
+          <pre class="code code--light" tabindex="0"><code id="cmd-interview">{
+  "youtube_url": "https://www.youtube.com/watch?v=dRIYA785FdI",
+  "start": "31:20",
+  "end": "33:30",
+  "question": "For each sales figure the guest says, give the time from the beginning of the video, unit, period and any stated platform. Separate monthly figures from cumulative totals. Flag anything not stated. Do not infer platform coverage from the title.",
+  "response_language": "English"
+}</code></pre>
+          <button class="btn btn--quiet btn--small" type="button" data-copy="cmd-interview">Copy arguments</button>
+        </details>
+      </article>
+    </div>
+    <p class="cases__note">These examples use <code>ask_about_youtube_video</code> with your Gemini key. The 2.3.1 study used an external queue. <a href="https://github.com/Makkov-design/framelens/blob/main/docs/youtube-research.md">Read the method, token counts and limits</a>.</p>
   </div>
 </section>
 

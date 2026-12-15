@@ -25,6 +25,9 @@ export interface AnalyzeRequest {
   responseJsonSchema?: object;
   /** Throws if the answer is unusable; such answers are never cached. */
   validate?: (result: AnalyzeResult) => void;
+  /** The persistent queue budgets and journals each attempt itself, including rejected responses. */
+  singleAttempt?: boolean;
+  onUsage?: (usage: Usage) => void;
 }
 
 export interface Usage {
@@ -50,6 +53,9 @@ export interface ModelInfo {
 }
 
 export interface VideoAnalyzer {
+  readonly maxRetries?: number;
+  /** Setup-only servers can plan research without a key but must never spend a request slot. */
+  readonly setupRequired?: boolean;
   readonly model: string;
   analyze(request: AnalyzeRequest): Promise<AnalyzeResult>;
   listModels(): Promise<ModelInfo[]>;
@@ -101,7 +107,7 @@ const MAX_RETRY_DELAY_MS = 60_000;
 export class GeminiAnalyzer implements VideoAnalyzer {
   readonly model: string;
   private readonly fallbackModels: string[];
-  private readonly maxRetries: number;
+  readonly maxRetries: number;
   private readonly client: GenAiClient;
   private readonly timeoutMs: number;
   private readonly secrets: string[];
@@ -177,7 +183,14 @@ export class GeminiAnalyzer implements VideoAnalyzer {
       { contents: [{ role: "user", parts: [videoPart, { text: request.prompt }] }], config },
       deadline,
       deadlineAt,
+      request.singleAttempt,
     );
+    const usage = {
+      promptTokens: response.usageMetadata?.promptTokenCount,
+      outputTokens: response.usageMetadata?.candidatesTokenCount,
+      totalTokens: response.usageMetadata?.totalTokenCount,
+    };
+    request.onUsage?.(usage);
 
     const blockReason = response.promptFeedback?.blockReason;
     if (blockReason) {
@@ -201,16 +214,11 @@ export class GeminiAnalyzer implements VideoAnalyzer {
       );
     }
 
-    const usage = response.usageMetadata;
     return {
       text,
       model: response.modelVersion ?? model,
       truncated: finishReason === "MAX_TOKENS",
-      usage: {
-        promptTokens: usage?.promptTokenCount,
-        outputTokens: usage?.candidatesTokenCount,
-        totalTokens: usage?.totalTokenCount,
-      },
+      usage,
     };
   }
 
@@ -222,6 +230,7 @@ export class GeminiAnalyzer implements VideoAnalyzer {
     params: Omit<GenerateContentParameters, "model">,
     deadline: AbortSignal,
     deadlineAt: number,
+    singleAttempt = false,
   ): Promise<{ response: GenerateContentResponse; model: string }> {
     const models = [this.model, ...this.fallbackModels];
     // Why the previous model was left behind; it explains a failure better than a missing fallback model does.
@@ -233,6 +242,7 @@ export class GeminiAnalyzer implements VideoAnalyzer {
           return { response: await this.client.models.generateContent({ ...params, model }), model };
         } catch (error) {
           const mapped = this.toAnalyzerError(error, model);
+          if (singleAttempt) throw mapped;
           const next = models[index + 1];
           if ((mapped.quota?.scope === "day" || mapped.kind === "model_not_found") && next) {
             this.logger.warn(`model ${model} unavailable, trying ${next}`, { reason: mapped.quota?.scope ?? mapped.kind });

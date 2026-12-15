@@ -22,6 +22,7 @@
   <a href="https://makkov-design.github.io/framelens/"><b>Website</b></a> ·
   <a href="#quick-start"><b>Install</b></a> ·
   <a href="#for-ai-agents"><b>For agents</b></a> ·
+  <a href="#real-world-use-cases"><b>Use cases</b></a> ·
   <a href="docs/ACCURACY.md"><b>Accuracy</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
@@ -84,6 +85,20 @@ Real Frame Lens readings from the [website](https://makkov-design.github.io/fram
 <img src="docs/assets/readme/export.webp" alt="The measured move in five renderers: dots where the square was on each frame on the fitted curve, next to the CSS export with cubic-bezier(0.2312, 0.9511, 0.3843, 0.9964)">
 
 <img src="docs/assets/readme/readings.webp" alt="Table: the trailer read from pixels, 20 shots, 11 cuts, 10 fades and dissolves; a live website read from the browser, 328 animations, mostly 500 ms on cubic-bezier(0.16, 1, 0.3, 1); a Lottie file, our export read back from keyframes exactly; Rive files and Figma prototypes read from the file; YouTube and most video sites through a pinned yt-dlp">
+
+## Real-world use cases
+
+**Reviewing a channel.** A game development study used Frame Lens 2.3.1 with Gemini on 140 Shorts and 36 longer
+videos. An external client ran the queue. Fourteen targeted follow-ups accounted for 1.49% of the tokens reported
+in the 190 saved answers. Two examples show when to ask a second question.
+
+- **A promotion took over the answer.** Limiting the question to the opening 53 seconds brought the example of
+  player freedom back into focus at 0:11.
+- **A headline and a guest gave different totals.** Asking about 31:20–33:30 surfaced 389,400 sales in the interview
+  versus 378,000 in the title. The recording leaves the platform scope and cutoff unresolved.
+
+[Read the case study and try both prompts](https://github.com/Makkov-design/framelens/blob/main/docs/youtube-research.md)
+or [open the interactive examples](https://makkov-design.github.io/framelens/#use-cases).
 
 ## Quick start
 
@@ -148,6 +163,11 @@ says so. To check your machine ahead of time: `npx -y framelens doctor --prepare
 **Gemini** (YouTube links, your own `GEMINI_API_KEY`, work in cloud sessions without ffmpeg):
 `summarize_youtube_video`, `ask_about_youtube_video`, `extract_key_moments`, `get_video_transcript`,
 `list_supported_models`. Their timing and colour are described by the model, not measured.
+
+**YouTube collections.** Use [`youtube_research`](docs/batch.md) to list a channel's uploads by date, plan
+up to 500 videos, or check a short passage. Review the saved plan first. Only the tool's `run` action
+calls Gemini. Set `max_calls` for each run, including retries. Resume from local checkpoints and read
+the timestamped findings and known token counts in JSON or Markdown.
 
 ## Sources
 
@@ -253,7 +273,7 @@ agent skill [`skills/framelens/SKILL.md`](skills/framelens/SKILL.md); repository
 ### Install in your client
 
 `npx -y framelens` starts the server on stdio. In the [MCP Registry](https://registry.modelcontextprotocol.io) its name
-is `io.github.Makkov-design/framelens` ([server.json](server.json)). Pin a version (`framelens@2.3.1`) when you want to choose when to
+is `io.github.Makkov-design/framelens` ([server.json](server.json)). Pin a version (`framelens@2.4.0`) when you want to choose when to
 upgrade. On **Windows**, clients that start the server themselves need `cmd /c` in front of `npx` (in JSON:
 `"command": "cmd", "args": ["/c", "npx", "-y", "framelens"]`). Add `GEMINI_API_KEY` only if you want the Gemini tools.
 
@@ -309,8 +329,8 @@ directly, without the Windows `cmd /c` wrapper, because the file is shared with 
 your own Windows computer, add Frame Lens for every project as in the table above (`-- cmd /c npx -y framelens`).
 
 **From GitHub instead of npm.** The same version also runs straight from its release tag, without the npm registry:
-`npx -y github:Makkov-design/framelens#v<version>` (for example `#v2.3.1`; in JSON, `"args": ["-y",
-"github:Makkov-design/framelens#v2.3.1"]`). npm then downloads the tagged commit, a larger download than the
+`npx -y github:Makkov-design/framelens#v<version>` (for example `#v2.4.0`; in JSON, `"args": ["-y",
+"github:Makkov-design/framelens#v2.4.0"]`). npm then downloads the tagged commit, a larger download than the
 package.
 </details>
 
@@ -467,7 +487,7 @@ unpacked: [extension/README.md](extension/README.md).
 - **Measure, don't retell.** Every number carries `measured`, `derived` or `inferred`.
 - **Honest access.** Only content you can see, fetched the way you can: a file, a public link, your own opt-in
   cookies or login profile, the extension in your browser, your own cobalt. No bot-check evasion, downloader sites,
-  paid scrapers or account pools. One video at a time, at your request.
+  paid scrapers or account pools. Collection jobs process one clip at a time within your request limit.
 - **Results live on disk.** Tools return short summaries and paths, far below the MCP result limit.
 - **Understanding, not production.** Frame Lens generates no footage, voices or variants: it exports specs and starter
   projects for your own content.
