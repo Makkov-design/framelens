@@ -57,7 +57,13 @@ export class CachedAnalyzer implements VideoAnalyzer {
     return this.inner.model;
   }
 
+  get maxRetries(): number | undefined {
+    return this.inner.maxRetries;
+  }
+
   async analyze(request: AnalyzeRequest): Promise<AnalyzeResult> {
+    // The persistent queue reuses saved results and validates responses after recording usage.
+    if (request.singleAttempt) return this.inner.analyze(request);
     const key = JSON.stringify([
       this.inner.model,
       request.video.url,

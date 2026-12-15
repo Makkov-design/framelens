@@ -42,6 +42,7 @@ research and reasoning lives in the plan page; this file is what the code must f
 | `config.ts` | Env config. `FRAMELENS_*` names, legacy `YTLENS_*` still read |
 | `server.ts` | MCP tool registration and result formatting only; logic lives in modules below |
 | `analyzer.ts`, `cache.ts`, `prompts.ts` | Gemini engine (existing tools keep working) |
+| `batch/` | `youtube_research` plans, public metadata, queue checkpoints, Gemini evidence and reports |
 | `sources/` | Turning any input into a local media file plus `source.json`: resolve, yt-dlp, direct URL, local file, inbox folder, cookies |
 | `tools/` | Finding and running external binaries (ffmpeg, ffprobe, yt-dlp, whisper), version checks, pinned downloads |
 | `media/` | ffprobe probe (VFR, HDR, audio), frame extraction, contact sheets with time and word labels, visual-change candidates, dynamics index |
@@ -132,7 +133,7 @@ notice in the result.
 
 ## MCP tools (v2)
 
-All new tools take `source` (URL, path or YouTube ID) and return a short text summary plus `structuredContent`.
+The local video tools take `source` (URL, path or YouTube ID) and return a short text summary plus `structuredContent`.
 
 | Tool | Phase | Does |
 |---|---|---|
@@ -145,7 +146,30 @@ All new tools take `source` (URL, path or YouTube ID) and return a short text su
 | `track` | 2.1 | One element through a window (≤ 15 s, decoded once as grey frames over a pipe, ≤ 64 MB; widened up to twice when the move runs past it); `auto` candidates are paired with the frame whose edges sit on the box and verified by tracking; a faint (faded) element keeps its place instead of being searched for; per-property fit with start, end, delay, error and quality (exports take exact and approximate curves only). Model choice: steps when they fit at least twice as well as any smooth curve; a spring when the value swings back across its target, or overshoots and the spring fits better; linear when within 25 % of the bezier's error; otherwise the bezier. Tracks go to `tracks.json` and `motion-spec.json` (`tracks`, and `track`/`curve` on the style move they refine) |
 | `audio` | 2.2 | Sound analysis and spectrogram |
 | `export`, `compare` | 2.3 | Starter projects; render-vs-reference report. Exports animate only what was read from the reference: a title moves where `style` found a move (easing family derived) or `track` fitted a curve; dissolves are opacity cross-fades (the incoming scene starts with the dissolve, painted above; in After Effects each title sits right above its own background), fades and dips a black or white veil each (in and out apart, with their own colour and easing), wipes a clip-path edge (an opacity cross-fade in After Effects and Lottie); everything else is still. `safeSpec` drops transitions that are not a list and clamps their times into the range. REFERENCE.md says what is derived and lists the defaults |
+| `youtube_research` | 2.4 | One question across up to 500 video links, a public channel list or a separate check of a short passage. Only `run` calls Gemini. See [the workflow](batch.md). |
 | Gemini tools | kept | `summarize_youtube_video`, `ask_about_youtube_video`, `extract_key_moments`, `get_video_transcript`, `list_supported_models` |
+
+### YouTube research jobs
+
+The five actions use the existing YouTube and Gemini routes. `channel` reads the public Videos and Shorts tabs
+through yt-dlp for upload dates and duration. `plan` uses the same metadata route only with `probe_metadata`
+to find chapter boundaries and avoid oversized requests. Both routes run without cookies or a login profile,
+stop on a bot check or rate limit, and use the existing pinned installer. Only canonical video IDs enter the
+question workflow. Channel titles never become prompt instructions. `verify` creates a separate plan over
+1–300 seconds. An optional expected value is compared locally after the response.
+
+The normalized plan determines the workspace ID. `run` checks the saved plan against this ID and requires
+the selected model and an explicit per-invocation request allowance. It bypasses the in-memory cache and
+the single-video analyzer's retries and fallbacks. Each part's atomic JSON checkpoint records an uncertain
+attempt **before** dispatch. Completion replaces that checkpoint, so a saved result is reused across restarts
+and a crash in flight requires explicit consent to retry. Local PID locks prevent simultaneous workers on a job.
+A temporary 429 backs off across the queue. The next eligible time and pacing interval are kept in the checkpoint.
+
+The model returns whole-second offsets from the requested start. Validation rejects out-of-range observations,
+malformed or truncated answers and inferred sources in verification mode. Reports translate offsets to absolute
+times once and mark every finding as inferred. Token totals come from provider metadata, including unusable
+responses where available. `status` rebuilds the two reports from checkpoints when idle. During a run it only
+reports counts. See [limits, recovery and examples](batch.md).
 
 ## motion-spec.json v1
 
