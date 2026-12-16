@@ -131,7 +131,8 @@
     let pull = 0, target = 0, fill = 0;
     const paint = (time) => {
       frame = 0;
-      const dt = Math.min(50, time - last || 16);
+      // A resize can paint after the next animation frame's timestamp.
+      const dt = last === undefined ? 16 : Math.max(0, Math.min(50, time - last));
       last = time;
       pull += (target - pull) * (1 - Math.exp(-dt / (target ? 52 : 95)));
       fill = entry ? Math.max(0, Math.min(1, (time - start) / 510)) : Math.max(0, fill - dt / 240);
