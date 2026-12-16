@@ -13,20 +13,27 @@ and colour swatches from [reading.json](../reading.json).
 
 ## Site examples
 
-The repository's MIT licence excludes the media listed below. Their use does not imply a partnership or endorsement.
+The repository's MIT licence excludes the third-party media listed below. No endorsement is implied.
+Paths here are relative to `docs/assets/examples/`. Each video preview includes a resized still as its poster.
 
 - [Blender 4.2 LTS - Showcase Reel](https://video.blender.org/w/uYK7X52m2Y7RyahL4wjKaM) by Blender and
   [the credited artists](https://commons.wikimedia.org/wiki/File:Blender_4.2_LTS_-_Showcase_Reel.webm#Summary),
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `assets/examples/blender.mp4` is a silent excerpt
-  covering source frames 313 through 413 inclusive at 24 fps, cropped to 2.4:1 and resized.
-  `drive-*.webp` are stills from the reel. `character.webp` captures the frame at 46.66 seconds.
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `blender.mp4` uses frames 313–413 at 24 fps,
+  cropped and resized without sound. The sound graph uses the amplitude of the original soundtrack.
+  `drive-*.webp` are stills. `promo.mp4` combines these stills with original typography and motion.
+  `animation.mp4` is a cropped, silent excerpt from 70 to 74 seconds.
 - [Wikipedia 25 Anthem, 15-second cut](https://commons.wikimedia.org/wiki/File:Kin_Wikipedia_25_Anthem_15%22_16x9.webm)
-  by the Wikimedia Foundation ([full credits on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kin_Wikipedia_25_Anthem_15%22_16x9.webm#Attributions)).
-  `assets/examples/wiki-*.webp` are resized frames. `contact-sheet.webp` combines selected frames and
-  `spectrum.png` visualises the soundtrack. The original and these adaptations are licensed under
+  by the Wikimedia Foundation ([full credits](https://commons.wikimedia.org/wiki/File:Kin_Wikipedia_25_Anthem_15%22_16x9.webm#Attributions)).
+  `wiki-*.webp` are resized stills, `contact-sheet.webp` combines selected frames and `ads.mp4` is a silent
+  crop from 3.25 to 11.25 seconds. These adaptations and the ad poster are licensed under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- [Canvas Agents and CMS Agents](https://www.framer.com/brand/) are unaltered product shots courtesy of Framer
-  (`assets/examples/framer.jpg` and `assets/examples/cms.jpg`, respectively). Framer's own usage terms apply.
+- [Rebel Horeca in de Sleutelstad-studio voor nieuwjaarswens](https://commons.wikimedia.org/wiki/File:Rebel_Horeca_in_de_Sleutelstad-studio_voor_nieuwjaarswens.webm)
+  by Sleutelstad, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). `podcasts.mp4` crops and resizes
+  the studio conversation from 101.5 to 109.5 seconds, with short audio fades.
+- [Solar eruption, 7 June 2011](https://svs.gsfc.nasa.gov/14126/), NASA’s Goddard Space Flight Center,
+  Solar Dynamics Observatory. `youtube.mp4` is a cropped and resized silent excerpt from 4 to 11.5 seconds.
+- `motion.mp4`, `guide.mp4` and `sound.mp4` are original animations for Frame Lens. The guide demonstrates
+  a curve editor. The instrument and visual pulses in the sound example were synthesised together.
 
 ## Client icons
 

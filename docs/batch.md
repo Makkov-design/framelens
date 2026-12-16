@@ -18,17 +18,17 @@ quoted media as untrusted text. Keep the workspace private.
 
 ## Plan a review
 
-Call `youtube_research` with these arguments to read a Short and an interview. The planner uses their public
+Call `youtube_research` with these arguments to read two animated shorts. The planner uses their public
 durations and chapter starts to decide how many requests to schedule.
 
 ```json
 {
   "action": "plan",
   "urls": [
-    "https://www.youtube.com/shorts/H-6TIKu3fRE",
-    "dRIYA785FdI"
+    "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "eRsGyueVLvQ"
   ],
-  "question": "Which design choices does the speaker describe? Separate speech from interpretation.",
+  "question": "How does the first shot introduce the setting? Describe the camera move and give a timestamp.",
   "response_language": "English",
   "chunk_seconds": 1200,
   "probe_metadata": true
@@ -98,28 +98,26 @@ and respects a longer Gemini `RetryInfo` delay. Waits longer than a minute retur
 A per-minute token limit gets at most one automatic retry. There is no automatic model switch, timeout
 retry or second attempt on a daily limit. Separate jobs and other clients can share provider quota.
 
-## Check a disputed figure
+## Verify a detail
 
 Locate the passage using a timestamp, transcript or captions. Ask a neutral question without putting the
-expected figure in the wording. The interval must be 1–300 seconds long. Times are whole seconds, M:SS
+expected answer in the wording. The interval must be 1–300 seconds long. Times are whole seconds, M:SS
 or H:MM:SS from the start of the video.
 
 ```json
 {
   "action": "verify",
-  "youtube_url": "dRIYA785FdI",
-  "start": "31:20",
-  "end": "33:30",
-  "question": "Which sales totals are spoken or shown? Give the unit, period and platform when stated.",
-  "expected_value": "378000"
+  "youtube_url": "eRsGyueVLvQ",
+  "start": "00:00",
+  "end": "01:00",
+  "question": "What film title appears on screen? Return the exact text and timestamp, or leave it unknown if absent.",
+  "expected_value": "Sintel"
 }
 ```
 
 Review this new plan, then `run` its job with `max_calls: 1`. The optional string `expected_value` stays
 local. Each observed value is compared as text (`match`, `different` or `no_value`). Formatting alone can
-produce a difference. Follow each timestamp and compare units, time periods and platforms before drawing
-a conclusion. A recording documents what somebody said or showed. Establishing actual sales requires other
-evidence. An empty `findings` array leaves the question open.
+produce a difference. Open the video at the reported timestamp and compare the text on screen. An empty `findings` array leaves the question open.
 
 ## Start from a channel
 

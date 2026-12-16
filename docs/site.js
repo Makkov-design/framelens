@@ -29,6 +29,71 @@
         else if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
       });
     });
+    if (sw.matches('.library') && 'IntersectionObserver' in window) videoExamples(tabs, select);
+  }
+
+  function videoExamples(tabs, select) {
+    const clips = tabs.map((tab) => byId(tab.getAttribute('aria-controls')).querySelector('video'));
+    const library = document.querySelector('.library');
+    const template = byId('clip-tools');
+    const visible = new Set();
+    let paused = false;
+    const canPlay = (clip) => visible.has(clip) && !document.hidden && !clip.closest('[hidden]');
+    const sync = () => {
+      for (const clip of clips) {
+        if (!canPlay(clip)) {
+          clip.pause();
+          if (!clip.muted) clip.parentElement.querySelector('.clip-sound').click();
+        }
+        else if (!paused && !reduce.matches && !navigator.connection?.saveData) clip.play().catch(() => {});
+      }
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= .45) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      sync();
+    }, { threshold: .45 });
+    clips.forEach((clip, i) => {
+      const box = clip.parentElement;
+      box.append(template.content.cloneNode(true));
+      const toggle = box.querySelector('.clip-toggle');
+      const sound = box.querySelector('.clip-sound');
+      clip.controls = false;
+      const status = () => {
+        box.classList.toggle('playing', !clip.paused);
+        toggle.setAttribute('aria-label', clip.paused ? 'Play clip' : 'Pause clip');
+      };
+      clip.addEventListener('play', status);
+      clip.addEventListener('pause', status);
+      toggle.addEventListener('click', () => {
+        paused = !clip.paused;
+        if (paused) clip.pause();
+        else clip.play().catch(status);
+      });
+      if (clip.hasAttribute('data-audio')) {
+        sound.addEventListener('click', () => {
+          clip.muted = !clip.muted;
+          box.classList.toggle('listening', !clip.muted);
+          sound.setAttribute('aria-label', clip.muted ? 'Unmute clip' : 'Mute clip');
+        });
+      } else sound.remove();
+      clip.addEventListener('timeupdate', () => {
+        if (clip.duration) tabs[i].style.setProperty('--played', clip.currentTime / clip.duration);
+      });
+      clip.addEventListener('ended', () => {
+        if (paused || reduce.matches || !canPlay(clip)) return;
+        if (library.matches(':focus-within') || tabs[i].matches(':hover') || !clip.muted) clip.play().catch(status);
+        else select(tabs[(i + 1) % tabs.length], false);
+      });
+      observer.observe(clip);
+    });
+    document.addEventListener('visibilitychange', sync);
+    reduce.addEventListener('change', () => {
+      if (reduce.matches) clips.forEach((clip) => clip.pause());
+      else sync();
+    });
   }
 
   let noticeTimer;
@@ -56,28 +121,100 @@
     });
   }
 
+  // Sample a capsule by arc length. Only the rim nearest the pointer follows it.
+  function liquidButton(link) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    link.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+    let rim = [], width, height, x, y, start, startX, startY, entry, frame, last;
+    let pull = 0, target = 0, fill = 0;
+    const paint = (time) => {
+      frame = 0;
+      const dt = Math.min(50, time - last || 16);
+      last = time;
+      pull += (target - pull) * (1 - Math.exp(-dt / (target ? 52 : 95)));
+      fill = entry ? Math.max(0, Math.min(1, (time - start) / 510)) : Math.max(0, fill - dt / 240);
+      ctx.clearRect(-24, -24, width + 48, height + 48);
+      ctx.beginPath();
+      for (const [px, py, nx, ny] of rim) {
+        const d = ((px - x) ** 2 + (py - y) ** 2) / 250;
+        const bump = pull * (13 * Math.exp(-d) + 4 * Math.exp(-d * .22));
+        ctx.lineTo(px + nx * bump, py + ny * bump);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#f5f5f6';
+      ctx.fill();
+      if (fill) {
+        ctx.save();
+        ctx.clip();
+        const radius = (width + height) * (1 - (1 - fill) ** 1.65);
+        const wave = ctx.createRadialGradient(startX, startY, 0, startX, startY, radius);
+        wave.addColorStop(0, '#ffb28a');
+        wave.addColorStop(.8, '#ffa77a');
+        wave.addColorStop(.98, '#ffdda9');
+        wave.addColorStop(1, '#ffdda900');
+        ctx.fillStyle = wave;
+        ctx.fillRect(-24, -24, width + 48, height + 48);
+        ctx.restore();
+      }
+      if (Math.abs(target - pull) > .001 || (entry ? fill < 1 : fill > 0)) schedule();
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    new ResizeObserver(() => {
+      width = link.offsetWidth;
+      height = link.offsetHeight;
+      canvas.width = (width + 48) * 2;
+      canvas.height = (height + 48) * 2;
+      ctx.setTransform(2, 0, 0, 2, 48, 48);
+      const r = height / 2;
+      rim = [];
+      for (const side of [1, -1]) {
+        const cx = side > 0 ? width - r : r;
+        for (let a = -48; a < 48; a++) {
+          const nx = side * Math.cos(a * Math.PI / 96), ny = side * Math.sin(a * Math.PI / 96);
+          rim.push([cx + nx * r, r + ny * r, nx, ny]);
+        }
+        for (let i = 0; i < width - height; i++) rim.push([cx - i * side, r + side * r, 0, side]);
+      }
+      x = y = -100;
+      cancelAnimationFrame(frame);
+      paint(performance.now());
+      link.classList.add('liquid');
+    }).observe(link);
+    const reset = () => { target = 0; entry = false; schedule(); };
+    link.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch' || reduce.matches) return;
+      const rect = link.getBoundingClientRect();
+      startX = e.clientX - rect.left;
+      startY = e.clientY - rect.top;
+      start = performance.now();
+      entry = true;
+      schedule();
+    });
+    link.addEventListener('pointerleave', () => { entry = false; schedule(); });
+    window.addEventListener('blur', reset);
+    window.addEventListener('scroll', () => { if (entry || target) reset(); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', reset);
+    reduce.addEventListener('change', reset);
+    return (clientX, clientY) => {
+      const r = link.getBoundingClientRect();
+      if (clientX < r.left - 36 || clientX > r.right + 36 || clientY < r.top - 36 || clientY > r.bottom + 36) {
+        if (target) { target = 0; schedule(); }
+        return;
+      }
+      x = clientX - r.left;
+      y = clientY - r.top;
+      target = 1;
+      schedule();
+    };
+  }
+
   // Keep the text selectable. Measure the resting letter positions only on entry.
   const heading = byId('hero-h');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   if (fine.matches && !reduce.matches) {
-    // Only the surface stretches. Keep the link's hit area, text and arrow fixed.
-    const install = document.querySelector('.actions .primary');
-    const release = () => {
-      install.style.removeProperty('--pull');
-      install.style.removeProperty('--tilt');
-    };
-    install.addEventListener('pointermove', (e) => {
-      if (reduce.matches || e.pointerType === 'touch') return;
-      const r = install.getBoundingClientRect();
-      const x = 2 * (e.clientX - r.left) / r.width - 1;
-      const y = 2 * (e.clientY - r.top) / r.height - 1;
-      install.style.setProperty('--pull', `translate(${x * 9}px, ${y * 4}px) scale(${1.04 + Math.abs(x) * .06}, ${1.08 - Math.abs(x) * .09})`);
-      install.style.setProperty('--tilt', `${x * y * 2.4}deg`);
-    });
-    install.addEventListener('pointerleave', release);
-    install.addEventListener('pointercancel', release);
-    window.addEventListener('blur', release);
-    reduce.addEventListener('change', release);
+    const attract = liquidButton(document.querySelector('.actions .primary'));
 
     const finder = document.createElement('div');
     finder.className = 'finder';
@@ -127,8 +264,15 @@
         queued = false;
         const { target, clientX: x, clientY: y, pointerType } = pointer;
         if (reduce.matches || pointerType === 'touch') return;
-        finder.hidden = !!target.closest('pre, input, video[controls]');
-        finder.classList.toggle('aim', !!target.closest('a, button, summary, h1'));
+        attract(x, y);
+        const player = target.closest('.clip-toggle');
+        finder.hidden = !!target.closest('pre, input, video[controls], .clip-toggle');
+        if (player) {
+          const rect = player.getBoundingClientRect();
+          player.style.setProperty('--x', x - rect.left + 'px');
+          player.style.setProperty('--y', y - rect.top + 'px');
+        }
+        finder.classList.toggle('aim', !!target.closest('a, button, h1'));
         finder.style.transform = `translate3d(${x}px,${y}px,0)`;
         if (!centers) return;
         const box = heading.getBoundingClientRect();
@@ -136,9 +280,10 @@
           const [cx, cy, h] = centers[i];
           const dx = (cx + box.x - x) / h;
           const dy = (cy + box.y - y) / h;
-          const weight = Math.exp(-1.6 * (dx * dx + dy * dy));
+          const weight = Math.exp(-1.28 * (dx * dx + dy * dy));
           el.style.transform = `translate(${dx * weight * .24}em, ${dy * weight * .31}em) rotate(${dx * weight * 17}deg) scale(${1 + .06 * weight}, ${1 + .32 * weight})`;
-          el.style.textShadow = `${weight * 2.5}px 0 #ff925e, ${-weight * 2.5}px 0 #78bfff`;
+          const split = weight * h * .115;
+          el.style.textShadow = `${split}px ${split * .21}px #ff5934, ${-split}px ${-split * .21}px #22dcff, 0 0 ${split * 2.4}px rgb(100 134 255 / ${weight * .38})`;
         });
       });
     });
@@ -171,7 +316,7 @@
     }
   }, { rootMargin: '0px 0px -5%' });
   if (reveal) {
-    for (const el of document.querySelectorAll('.beats > div, .section h2, .section .lead, .split > .switch, .sheet button, .library [role="tab"], .sources > *, .curve, .targets, .figures > div, article, .foot')) {
+    for (const el of document.querySelectorAll('.beats > div, .section h2, .section .lead, .split > .switch, .sheet button, .library [role="tab"], .sources > *, .curve, .targets, .figures > div, .foot')) {
       reveal.observe(el);
     }
   }
@@ -212,69 +357,53 @@
     const edit = byId('edit');
     const viewer = edit.querySelector('.viewer');
     const steps = [...edit.querySelectorAll('.beats > div')];
-    const progress = edit.querySelectorAll('.progress i');
+    const bars = edit.querySelectorAll('.progress i');
     const drive = byId('drive');
-    const play = byId('inspect');
-    const stop = () => {
-      drive.pause();
-      viewer.classList.remove('screening');
-      play.querySelector('span').textContent = 'Play the sequence';
+    let scheduled = false, frame = 40;
+    const seek = () => {
+      if (!drive.readyState || drive.seeking) return;
+      if (Math.floor(drive.currentTime * 24) !== frame) drive.currentTime = (frame + .5) / 24;
     };
-    play.addEventListener('click', () => {
-      if (!drive.paused) return stop();
-      drive.currentTime = 0;
-      drive.play().catch(stop);
-    });
-    drive.addEventListener('playing', () => {
-      viewer.classList.add('screening');
-      play.querySelector('span').textContent = 'Stop playback';
-    });
-    drive.addEventListener('ended', stop);
-    drive.addEventListener('error', () => { stop(); play.hidden = true; });
-    byId('copy-palette').addEventListener('click', () => {
-      const css = [...edit.querySelectorAll('.samples span')].map((chip, i) =>
-        `  --shot-${i + 1}: ${chip.textContent};`).join('\n');
-      const source = byId('palette-text');
-      source.textContent = `:root {\n${css}\n}`;
-      copy(source.textContent, source);
-    });
-    if (!reveal) return;
-    let scheduled = false;
+    drive.addEventListener('loadeddata', seek);
+    drive.addEventListener('seeked', () => { drive.classList.add('ready'); seek(); });
     const update = () => {
       scheduled = false;
-      const rect = edit.getBoundingClientRect();
-      if (rect.top > innerHeight || rect.bottom < 0) return;
       const stacked = getComputedStyle(edit).display === 'block';
       const center = stacked ? (viewer.getBoundingClientRect().bottom + innerHeight) / 2 : innerHeight / 2;
       const bounds = steps.map((step) => step.getBoundingClientRect());
       const scene = Math.max(0, bounds.filter((r) => r.top <= center).length - 1);
-      const split = reduce.matches ? 50 : Math.max(42, Math.min(100, 30 + 70 * (center - bounds[0].top) / bounds[0].height));
-      if (viewer.dataset.scene !== String(scene)) {
-        stop();
-        viewer.dataset.scene = scene;
+      const { top, height } = bounds[scene];
+      const progress = reduce.matches ? .5 : Math.max(0, Math.min(1, (center - top) / height));
+      if (viewer.dataset.scene !== String(scene)) viewer.dataset.scene = scene;
+      steps.forEach((step, i) => {
+        step.classList.toggle('current', i === scene);
+        bars[i].style.setProperty('--read', i === scene ? progress : Number(i < scene));
+      });
+      // Hold the close-up for its measured palette. The last pass follows the soundtrack.
+      frame = [Math.round(22 + progress * 37), 40, 40, Math.round(100 * progress)][scene];
+      if (!scene) {
+        byId('cut-frame').textContent = 'Frame ' + frame;
+        byId('cut-time').textContent = '00:0' + Math.floor(frame / 24) + ':' + String(frame % 24).padStart(2, '0');
       }
-      viewer.style.setProperty('--wipe', (scene ? 100 : split) + '%');
-      progress.forEach((bar, i) => bar.classList.toggle('active', i === scene));
+      viewer.style.setProperty('--read', progress);
+      seek();
     };
     const request = () => {
       if (!scheduled) requestAnimationFrame(update);
       scheduled = true;
     };
-    addEventListener('resize', request);
-    reduce.addEventListener('change', request);
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
+        if (drive.preload === 'none') drive.preload = 'auto';
         addEventListener('scroll', request, { passive: true });
         request();
-      } else {
-        stop();
-        removeEventListener('scroll', request);
-      }
-    }).observe(edit);
-    update();
+      } else removeEventListener('scroll', request);
+    }, { rootMargin: '40% 0px' }).observe(edit);
+    addEventListener('resize', request);
+    reduce.addEventListener('change', request);
   }
 
-  editStory();
+  if (reveal) editStory();
 
   const film = byId('film');
   const deck = document.querySelector('.deck');
