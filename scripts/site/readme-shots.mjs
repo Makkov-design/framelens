@@ -12,6 +12,9 @@ const root = resolve(import.meta.dirname, "../..");
 const out = join(root, "docs/assets/readme");
 mkdirSync(out, { recursive: true });
 
+// Published npm READMEs still load the Pages GIF through GitHub's image proxy.
+if (statSync(join(root, "docs/assets/demo.gif")).size >= 5_000_000) throw new Error("Keep the demo GIF under 5 MB");
+
 const browsers = [
   process.env.FRAMELENS_BROWSER,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
