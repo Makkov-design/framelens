@@ -68,8 +68,10 @@ See [media credits and licences](../../docs/assets/demo/CREDITS.md#site-examples
   `docs/assets/examples/blender.mp4` at `rate: 24` and `threshold: 0.18`. Its three change candidates
   fall at 0.917, 1.708 and 3.000 seconds. Check the adjacent frames at each candidate before calling
   them cuts. These checked boundaries at frames 22, 41 and 72 give lengths of 22, 19, 31 and 29 frames.
-  `shots.csv` uses exclusive ends rounded to milliseconds. The three panels show frames 40 and 41,
-  the four colours of frame 40, and a still from each shot. The colours come from `framePalettes[40]`
+  `shots.csv` uses exclusive ends rounded to milliseconds. Scroll past the cut between frames 40 and 41,
+  then inspect the four colours of frame 40 and a still from each shot. For the last step, extract the
+  same interval from the source audio as 12 kHz mono PCM. The waveform shows 104 equal windows,
+  scaled by the square root of each window’s RMS relative to the peak RMS. The three markers are cuts. The colours come from `framePalettes[40]`
   in the output of `node scripts/film/measure.mjs docs/assets/examples/blender.mp4`.
 - **Wikipedia 25.** The 15-second film has 360 frames at 24 fps. The sheet samples frames
   12, 51, 86, 106, 131, 164, 170, 192, 217, 235, 269 and 341. On the original WebM, `style` locates

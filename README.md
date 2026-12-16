@@ -90,24 +90,19 @@ positions. The fitted curve controls the timing in the exported code.
       <img src="https://makkov-design.github.io/framelens/assets/readme/export.webp" alt="The original and fitted movements above a chart of measured positions and the fitted curve.">
     </td>
     <td width="50%" valign="top">
-      <img src="https://makkov-design.github.io/framelens/assets/readme/readings.webp" alt="The two easing curves and the CSS animation snippet. Other export tabs show Remotion, HyperFrames, After Effects and Lottie.">
+      <img src="https://makkov-design.github.io/framelens/assets/readme/readings.webp" alt="CSS animation exported from the fitted curve. Other export tabs show Remotion, HyperFrames, After Effects and Lottie.">
     </td>
   </tr>
 </table>
 
 ## Real-world use cases
 
-**Reviewing a channel.** A game development study used Frame Lens 2.3.1 with Gemini on 140 Shorts and 36 longer
-videos. An external client ran the queue. Fourteen targeted follow-ups accounted for 1.49% of the tokens reported
-in the 190 saved answers. Two examples show when to ask a second question.
+- **Product launches.** Isolate a logo reveal and export the measured easing as CSS.
+- **Animation.** Step through a character turn to see which poses hold for more than one frame.
+- **Interviews.** Use word timestamps to check a quotation against the surrounding conversation.
+- **Sound design.** Compare musical accents with cuts and measure the offset.
 
-- **A promotion took over the answer.** Limiting the question to the opening 53 seconds brought the example of
-  player freedom back into focus at 0:11.
-- **A headline and a guest gave different totals.** Asking about 31:20–33:30 surfaced 389,400 sales in the interview
-  versus 378,000 in the title. The recording leaves the platform scope and cutoff unresolved.
-
-[Read the case study and try both prompts](https://github.com/Makkov-design/framelens/blob/main/docs/youtube-research.md)
-or [open the interactive examples](https://makkov-design.github.io/framelens/#use-cases).
+[Watch all eight examples and copy a prompt](https://makkov-design.github.io/framelens/#examples)
 
 ## Quick start
 

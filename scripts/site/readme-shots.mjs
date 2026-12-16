@@ -107,18 +107,28 @@ try {
           if (/[\u2190-\u21ff\u27f0-\u27ff]/u.test(document.body.textContent)) {
             throw new Error("Use a Lucide SVG for UI arrows");
           }
-          const csv = await (await fetch(document.getElementById("shot-list").href)).text();
-          if (!csv.trim().endsWith("4,3,4.208,29") || document.querySelectorAll(".assembly figure").length !== 4)
-            throw new Error("Missing Blender breakdown");
+          if (document.querySelectorAll(".assembly figure").length !== 4 || document.querySelectorAll(".beats .cue").length !== 4
+              || document.querySelector("#edit button, #edit [download], #use-cases"))
+            throw new Error("Expected four scroll-driven steps");
+          const clips = new Set();
           if (document.querySelector(".transport a, #expand, .toggle-rail")) throw new Error("Extra player controls");
           if (document.querySelectorAll(".sheet button").length !== 12 || document.querySelectorAll(".library [role=tab]").length !== 8)
             throw new Error("Missing samples or video examples");
           for (const option of document.querySelectorAll(".library [role=tab]")) {
             option.click();
             const panel = document.getElementById(option.getAttribute("aria-controls"));
-            if (panel.hidden || !document.getElementById(panel.querySelector("[data-copy]").dataset.copy)?.textContent)
-              throw new Error("Example or prompt unavailable");
+            const clip = panel.querySelector("video");
+            if (panel.hidden || !document.getElementById(panel.querySelector("[data-copy]").dataset.copy)?.textContent
+                || !clip?.poster || !clip.muted || !panel.querySelector(".clip-toggle"))
+              throw new Error("Example, clip or prompt unavailable");
+            const poster = new Image();
+            poster.src = clip.poster;
+            await poster.decode();
+            if (!clip.getAttribute("src") || !(await fetch(clip.src, { method: "HEAD" })).ok)
+              throw new Error("Missing " + clip.src);
+            clips.add(clip.src);
           }
+          if (clips.size !== 8) throw new Error("Expected a different video for each example");
           document.getElementById("tab-promo").click();
           document.querySelector(".sheet button").click();
           const still = document.getElementById("still");
@@ -148,12 +158,15 @@ try {
       await sleep(500);
       current = page;
     }
-    const box = await evaluate(`(() => {
-      const r = document.querySelector(${JSON.stringify(shot.selector)}).getBoundingClientRect();
+    const box = await evaluate(`(async () => {
+      const section = document.querySelector(${JSON.stringify(shot.selector)});
+      section.scrollIntoView({ block: "center", behavior: "instant" });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const r = section.getBoundingClientRect();
       if (!r.width || !r.height) throw new Error("Hidden section");
       const x = Math.max(0, r.left - ${shot.pad});
       const y = Math.max(0, r.top - ${shot.pad});
-      return { x, y, width: Math.min(r.right + ${shot.pad}, document.documentElement.clientWidth) - x, height: r.bottom + ${shot.pad} - y };
+      return { x, y: y + scrollY, width: Math.min(r.right + ${shot.pad}, document.documentElement.clientWidth) - x, height: r.bottom + ${shot.pad} - y };
     })()`);
     const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...box, scale: 1 } });
     const raw = join(profile, `${shot.name}.png`);
@@ -162,6 +175,7 @@ try {
     const args = shot.page ? ["-pix_fmt", "rgb24", "-compression_level", "9"] : ["-c:v", "libwebp", "-quality", "86", "-compression_level", "6"];
     execFileSync("ffmpeg", ["-v", "error", "-y", "-i", raw, ...args, file]);
     const bytes = statSync(file).size;
+    if (!shot.page && bytes < 5000) throw new Error(`Unexpectedly small screenshot of ${shot.selector}`);
     if (shot.page && bytes >= 1_000_000) throw new Error(`${file} must fit in 1 MB`);
     console.log(`${shot.name}: ${Math.round(box.width * shot.scale)}×${Math.round(box.height * shot.scale)} · ${bytes} bytes → ${file}`);
   }
