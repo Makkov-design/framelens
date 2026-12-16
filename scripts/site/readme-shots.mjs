@@ -12,6 +12,9 @@ const root = resolve(import.meta.dirname, "../..");
 const out = join(root, "docs/assets/readme");
 mkdirSync(out, { recursive: true });
 
+// Published npm READMEs still load the Pages GIF through GitHub's image proxy.
+if (statSync(join(root, "docs/assets/demo.gif")).size >= 5_000_000) throw new Error("Keep the demo GIF under 5 MB");
+
 const browsers = [
   process.env.FRAMELENS_BROWSER,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -108,8 +111,10 @@ try {
             throw new Error("Use a Lucide SVG for UI arrows");
           }
           if (document.querySelectorAll(".assembly figure").length !== 4 || document.querySelectorAll(".beats .cue").length !== 4
-              || document.querySelector("#edit button, #edit [download], #use-cases"))
+              || document.querySelector("#edit button, #edit [download], section#use-cases"))
             throw new Error("Expected four scroll-driven steps");
+          // The README on npm 2.4.1 links directly to #use-cases.
+          if (!document.querySelector("#examples h2#use-cases")) throw new Error("Missing legacy examples link");
           const clips = new Set();
           if (document.querySelector(".transport a, #expand, .toggle-rail")) throw new Error("Extra player controls");
           if (document.querySelectorAll(".sheet button").length !== 12 || document.querySelectorAll(".library [role=tab]").length !== 8)

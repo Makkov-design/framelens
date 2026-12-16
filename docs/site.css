@@ -98,7 +98,6 @@ a.btn { text-decoration: none; }
 .brand { display: inline-block; vertical-align: middle; width: 1.32em; height: 1.32em; flex: none; }
 .rail li .brand, .rail li .icon { color: white; width: 1.36em; height: 1.36em; }
 .rail.rolling ul { animation: glide 104s linear infinite; }
-.rail:focus-within ul, .rail:hover ul { animation-play-state: paused; }
 @keyframes glide { to { transform: translateX(-100%); } }
 .rail:not(.rolling) { overflow-x: auto; mask-image: none; }
 @media (prefers-reduced-motion: reduce) {
