@@ -15,7 +15,7 @@
   <a href="https://github.com/Makkov-design/framelens/actions/workflows/ci.yml"><img src="https://github.com/Makkov-design/framelens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-242430" alt="MIT licence"></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-server-242430" alt="MCP server"></a>
-  <a href="https://github.com/Makkov-design/framelens/stargazers"><img src="https://img.shields.io/github/stars/Makkov-design/framelens?style=social" alt="GitHub stars"></a>
+  <a href="https://github.com/Makkov-design/framelens"><img src="https://img.shields.io/github/stars/Makkov-design/framelens?style=social" alt="GitHub stars"></a>
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@ It reads YouTube and hundreds of other sites, local files, live websites, Lottie
 Figma, and turns what it finds into starter projects for HyperFrames, Remotion, CSS, After Effects and Lottie.
 
 <p align="center">
-  <a href="https://makkov-design.github.io/framelens/#film"><img src="https://makkov-design.github.io/framelens/assets/demo.gif" width="100%" alt="Lens Study. A black cinema lens rotates, its iris opens and the engraved focus and aperture rings turn."></a>
+  <a href="https://makkov-design.github.io/framelens/#film"><img src="https://raw.githubusercontent.com/Makkov-design/framelens/main/docs/assets/demo.gif" width="100%" alt="Lens Study. A black cinema lens rotates, its iris opens and the engraved focus and aperture rings turn."></a>
   <br><sub>Lens Study · 8 seconds · 24 fps · Silent · <a href="https://makkov-design.github.io/framelens/#film">Inspect frame by frame</a> · <a href="https://makkov-design.github.io/framelens/assets/demo.mp4">Watch the MP4</a></sub>
 </p>
 

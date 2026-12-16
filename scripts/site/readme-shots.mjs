@@ -108,8 +108,10 @@ try {
             throw new Error("Use a Lucide SVG for UI arrows");
           }
           if (document.querySelectorAll(".assembly figure").length !== 4 || document.querySelectorAll(".beats .cue").length !== 4
-              || document.querySelector("#edit button, #edit [download], #use-cases"))
+              || document.querySelector("#edit button, #edit [download], section#use-cases"))
             throw new Error("Expected four scroll-driven steps");
+          // The README on npm 2.4.1 links directly to #use-cases.
+          if (!document.querySelector("#examples h2#use-cases")) throw new Error("Missing legacy examples link");
           const clips = new Set();
           if (document.querySelector(".transport a, #expand, .toggle-rail")) throw new Error("Extra player controls");
           if (document.querySelectorAll(".sheet button").length !== 12 || document.querySelectorAll(".library [role=tab]").length !== 8)
